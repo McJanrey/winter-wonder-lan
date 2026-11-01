@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Winter Wonder-LAN Thaw Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --navy:#001e3c; --ice:#e9e9e9; --blue:#57a5fc; --sky:#98c6ff; --muted:#9db7d3; --gold:#ffd66b; --stage:0; color-scheme: dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--navy); color:var(--ice); font:16px/1.5 Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color:inherit; }
+#scene { position:fixed; inset:0; pointer-events:none; z-index:0; background:#4a90e2 url(/bg.webp) 38% 100% / cover no-repeat; }
+#frost { position:fixed; inset:0; pointer-events:none; z-index:1; opacity:var(--frost,.9); transition:opacity .9s ease;
+  background:radial-gradient(ellipse at 50% 45%, rgba(225,242,255,0) 28%, rgba(205,230,255,.55) 62%, rgba(235,248,255,.95) 100%); }
+#snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:2; }
+main { position:relative; z-index:3; max-width:1100px; margin:0 auto; padding:48px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); display:flex; flex-direction:column; gap:22px; }
+.tag { align-self:center; font-weight:800; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--navy); background:var(--gold); padding:6px 14px; border-radius:999px; }
+.head { text-align:center; }
+.head img { width:130px; height:auto; filter:drop-shadow(0 6px 18px rgba(0,16,38,.7)); }
+h1 { margin:6px 0 4px; font-weight:800; font-size:clamp(30px,7vw,54px); line-height:1.1; color:#fff; text-shadow:0 2px 12px rgba(0,16,38,.95), 0 0 4px rgba(0,16,38,.9); text-wrap:balance; }
+h1 span { color:#7bb8ff; }
+.sub { margin:0; color:#e8f2ff; font-weight:600; text-shadow:0 2px 12px rgba(0,16,38,.95), 0 0 4px rgba(0,16,38,.9); }
+.card { background:rgba(0,24,50,.88); border:1px solid rgba(152,198,255,.3); border-radius:16px; padding:18px; backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+.label-row { margin:0 0 12px; font-weight:800; font-size:12px; letter-spacing:.24em; text-transform:uppercase; color:var(--sky); text-align:center; }
+.ctl { display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; justify-content:center; }
+.ctl input[type=range] { flex:1 1 220px; max-width:420px; accent-color:var(--blue); }
+.ctl output { min-width:150px; text-align:center; font-weight:800; color:var(--gold); }
+button { font:inherit; font-weight:700; color:var(--ice); background:transparent; border:1px solid rgba(152,198,255,.5); border-radius:999px; padding:9px 18px; cursor:pointer; min-height:42px; }
+button:hover { background:var(--blue); color:var(--navy); border-color:var(--blue); }
+button:focus-visible, input:focus-visible { outline:3px solid var(--sky); outline-offset:3px; }
+.note { margin:10px 0 0; text-align:center; font-size:13px; color:var(--muted); }
+.games { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+.game { position:relative; min-height:200px; border-radius:16px; background:linear-gradient(160deg,#0d3a6a,#001e3c); border:1px solid rgba(152,198,255,.35); overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px 16px; gap:6px; }
+.game h3 { margin:0; font-weight:800; font-size:22px; color:#fff; line-height:1.15; }
+.game .when { font-size:13px; font-weight:600; color:var(--sky); }
+.game .state { font-size:12px; letter-spacing:.2em; text-transform:uppercase; font-weight:800; color:var(--gold); }
+.game .under { display:flex; flex-direction:column; gap:6px; align-items:center; filter:blur(calc(var(--ice,1) * 7px)); transition:filter .6s ease; }
+.ice { position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:var(--ice,1); transition:opacity .9s ease;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,.35) 46%, rgba(255,255,255,0) 62%),
+    linear-gradient(145deg, rgba(232,246,255,.95), rgba(160,208,255,.82) 52%, rgba(226,243,255,.95));
+  backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px); box-shadow:inset 0 0 28px rgba(255,255,255,.75), inset 0 0 2px #fff; }
+.ice svg, .shard svg { position:absolute; inset:0; width:100%; height:100%; }
+.crack { fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.crack.lo { stroke:rgba(40,90,150,.55); stroke-width:3; }
+.crack.hi { stroke:#fff; stroke-width:1.4; }
+.crack path { transition:stroke-dashoffset 1.1s ease; }
+.break { position:absolute; right:10px; bottom:10px; z-index:3; font-size:12px; padding:5px 12px; min-height:30px; background:rgba(0,24,50,.8); }
+.game.done .break, .game.done .ice { display:none; }
+.game.done .under { filter:none; }
+.shard { position:absolute; inset:0; pointer-events:none; z-index:4; }
+.shard > div { position:absolute; inset:0; background:linear-gradient(145deg, rgba(232,246,255,.95), rgba(160,208,255,.85)); box-shadow:inset 0 0 14px #fff; }
+.stream { position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden; border:1px solid rgba(152,198,255,.4); background:linear-gradient(135deg,#0a3a6b,#001e3c 60%,#0d4a82); display:grid; place-items:center; }
+.stream .live { position:absolute; top:10px; left:12px; font-size:11px; font-weight:800; letter-spacing:.16em; background:#ff6060; color:#fff; padding:3px 9px; border-radius:6px; z-index:3; }
+.stream .logo { width:22%; opacity:calc((var(--stage) - 3) * 1); transform:scale(calc(.85 + (var(--stage) - 3) * .15)); transition:opacity .9s ease, transform .9s ease; filter:drop-shadow(0 6px 18px rgba(0,0,0,.4)); }
+.stream .title { position:absolute; bottom:9%; font-weight:800; color:#fff; font-size:clamp(14px,2.6vw,26px); opacity:calc((var(--stage) - 3) * 1); transition:opacity .9s ease; }
+.stream .title span { color:var(--blue); }
+.stream .ice { opacity:var(--sice, 1); border-radius:0; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:18px; }
+.cols h3 { margin:0 0 6px; font-size:17px; color:#fff; }
+.cols p, .cols li { margin:0; font-size:14px; color:#cfe3fb; }
+.cols ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:4px; }
+.cols .pill { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+.foot { text-align:center; padding-bottom:40px; font-size:14px; }
+.foot a { color:var(--sky); text-underline-offset:4px; }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head><body style="--stage:0">
+<div id="scene" aria-hidden="true"></div>
+<div id="frost" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <span class="tag">Concept preview</span>
+  <header class="head">
+    <img src="/globe.webp" alt="Winter Wonder-LAN snow globe logo" width="260" height="288">
+    <h1>Winter Wonder-<span>LAN</span> 2026</h1>
+    <p class="sub">The page starts frozen and thaws as Saturday, December 5 gets closer.</p>
+  </header>
+
+  <section class="card" aria-label="Preview controls">
+    <p class="label-row">Preview the thaw</p>
+    <div class="ctl">
+      <input id="stage" type="range" min="0" max="4" step="1" value="0" aria-label="Thaw stage">
+      <output id="stageName" for="stage">Stage 0: Solid ice</output>
+      <button id="play" type="button">Play thaw</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p class="note">On the real site the stage would follow the calendar. Here you drive it by hand.</p>
+  </section>
+
+  <section class="card" aria-label="Game reveals">
+    <p class="label-row">Games, frozen until their reveal day</p>
+    <div class="games" id="games"></div>
+    <p class="note">Each game cracks open on its own date. Use "Break the ice" to see the reveal. Dates and the final game list are placeholders.</p>
+  </section>
+
+  <section class="card" aria-label="Stream preview">
+    <p class="label-row">Same ice on stream and the venue TVs</p>
+    <div class="stream" id="stream">
+      <span class="live">LIVE</span>
+      <img class="logo" src="/globe.webp" alt="" width="260" height="288">
+      <div class="title">Winter Wonder-<span>LAN</span></div>
+    </div>
+    <p class="note">Four or five short cut-ins at natural breaks. Each shows one more crack. The last one melts into the logo.</p>
+  </section>
+
+  <section class="cols" aria-label="Plan">
+    <div class="card"><span class="pill">One kit</span><h3>Build the ice once</h3><ul><li>One ice layer, five crack states</li><li>Reused for poster, site, stream and TVs</li><li>No per-game custom renders</li></ul></div>
+    <div class="card"><span class="pill">Poster</span><h3>Still, not animated</h3><ul><li>Games hidden under ice</li><li>New poster each reveal, one more crack</li><li>Final poster is thawed</li></ul></div>
+    <div class="card"><span class="pill">Site</span><h3>Calendar driven</h3><ul><li>Frost and cracks follow the date</li><li>Each game opens on its reveal day</li><li>Thawed by Dec 5</li></ul></div>
+    <div class="card"><span class="pill">Needed</span><h3>From you</h3><ul><li>Reveal dates per game</li><li>Which games are still locked</li><li>The survey answer from GGCrisp</li></ul></div>
+  </section>
+
+  <p class="foot"><a href="/">Back to the current homepage</a></p>
+</main>
+
+<script>
+var GAMES = [
+  { name: "Fortnite: Deep Freeze Duos", when: "Reveal date to be announced" },
+  { name: "Minecraft Hunger Games", when: "Reveal date to be announced" },
+  { name: "Riftbound", when: "Reveal date to be announced" }
+];
+var STAGE_NAMES = ["Stage 0: Solid ice", "Stage 1: Hairline cracks", "Stage 2: Cracking", "Stage 3: Breaking apart", "Stage 4: Thawed"];
+var FROST = [.95, .75, .55, .3, 0];
+var ICE = [1, .94, .84, .5, 0];
+var CRACKS = [0, .3, .65, 1, 1];
+var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+var NS = "http://www.w3.org/2000/svg";
+function mk(n, a) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); return e; }
+function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+/* Crack network from an impact point: main fractures plus small branches. Path length is animated by stroke-dashoffset. */
+function crackSVG(seed) {
+  var r = rng(seed), svg = mk("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" });
+  var lo = mk("g", { "class": "crack lo" }), hi = mk("g", { "class": "crack hi" }), cx = 38 + r() * 24, cy = 38 + r() * 24, paths = [];
+  var N = 9;
+  for (var i = 0; i < N; i++) {
+    var ang = (i / N) * 6.2832 + r() * .6, x = cx, y = cy, d = "M" + x.toFixed(1) + " " + y.toFixed(1), segs = 4 + Math.floor(r() * 3);
+    for (var s = 0; s < segs; s++) {
+      ang += (r() - .5) * .9; var len = 8 + r() * 14;
+      x += Math.cos(ang) * len; y += Math.sin(ang) * len; d += " L" + x.toFixed(1) + " " + y.toFixed(1);
+      if (r() < .45) {
+        var ba = ang + (r() < .5 ? -1 : 1) * (.7 + r() * .6), bx = x + Math.cos(ba) * (6 + r() * 9), by = y + Math.sin(ba) * (6 + r() * 9);
+        paths.push({ d: "M" + x.toFixed(1) + " " + y.toFixed(1) + " L" + bx.toFixed(1) + " " + by.toFixed(1), rank: i / N + .08 });
+      }
+    }
+    paths.push({ d: d, rank: i / N });
+  }
+  paths.forEach(function (p) {
+    [lo, hi].forEach(function (g) {
+      var e = mk("path", { d: p.d, pathLength: "100", "stroke-dasharray": "100", "stroke-dashoffset": "100", "vector-effect": "non-scaling-stroke" });
+      e.dataset.rank = p.rank; g.appendChild(e);
+    });
+  });
+  svg.appendChild(lo); svg.appendChild(hi); return svg;
+}
+function setCracks(svg, amount) {
+  svg.querySelectorAll("path").forEach(function (p) {
+    var k = Math.max(0, Math.min(1, (amount * 1.25 - parseFloat(p.dataset.rank)) / .35));
+    p.setAttribute("stroke-dashoffset", String(100 - 100 * k));
+  });
+}
+
+var gamesEl = document.getElementById("games"), cards = [];
+GAMES.forEach(function (g, i) {
+  var c = document.createElement("div"); c.className = "game";
+  var u = document.createElement("div"); u.className = "under";
+  var st = document.createElement("div"); st.className = "state"; st.textContent = "Revealed";
+  var h = document.createElement("h3"); h.textContent = g.name;
+  var w = document.createElement("div"); w.className = "when"; w.textContent = g.when;
+  u.appendChild(st); u.appendChild(h); u.appendChild(w); c.appendChild(u);
+  var ice = document.createElement("div"); ice.className = "ice"; var cs = crackSVG(101 + i * 37); ice.appendChild(cs); c.appendChild(ice);
+  var b = document.createElement("button"); b.type = "button"; b.className = "break"; b.textContent = "Break the ice"; c.appendChild(b);
+  b.addEventListener("click", function () { shatter(c); });
+  gamesEl.appendChild(c); cards.push({ el: c, ice: ice, cracks: cs, under: u, done: false });
+});
+
+function shatter(card) {
+  var obj = cards.filter(function (o) { return o.el === card; })[0]; if (!obj || obj.done) return;
+  obj.done = true;
+  if (reduce) { card.classList.add("done"); return; }
+  var COLS = 5, ROWS = 3, wrap = document.createElement("div"); wrap.className = "shard"; card.appendChild(wrap);
+  var jx = [], k, j;
+  for (j = 0; j <= ROWS; j++) { jx[j] = []; for (k = 0; k <= COLS; k++) jx[j][k] = [k / COLS * 100 + ((k > 0 && k < COLS) ? (Math.random() - .5) * 12 : 0), j / ROWS * 100 + ((j > 0 && j < ROWS) ? (Math.random() - .5) * 16 : 0)]; }
+  card.classList.add("done");
+  for (j = 0; j < ROWS; j++) for (k = 0; k < COLS; k++) {
+    var a = jx[j][k], b = jx[j][k + 1], c = jx[j + 1][k + 1], d = jx[j + 1][k];
+    [[a, b, c], [a, c, d]].forEach(function (t) {
+      var s = document.createElement("div");
+      s.style.clipPath = "polygon(" + t.map(function (p) { return p[0] + "% " + p[1] + "%"; }).join(",") + ")";
+      wrap.appendChild(s);
+      var mx = (t[0][0] + t[1][0] + t[2][0]) / 3 - 50, my = (t[0][1] + t[1][1] + t[2][1]) / 3 - 50;
+      s.animate([{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(" + (mx * 2.2 + (Math.random() - .5) * 60) + "px," + (my * 1.2 + 140 + Math.random() * 120) + "px) rotate(" + ((Math.random() - .5) * 140) + "deg)", opacity: 0 }],
+        { duration: 800 + Math.random() * 500, easing: "cubic-bezier(.3,.1,.6,1)", delay: Math.random() * 120, fill: "forwards" });
+    });
+  }
+  setTimeout(function () { wrap.remove(); }, 1500);
+}
+
+var streamEl = document.getElementById("stream"), sice = document.createElement("div"); sice.className = "ice"; var scr = crackSVG(777); sice.appendChild(scr); streamEl.appendChild(sice);
+
+var slider = document.getElementById("stage"), nameEl = document.getElementById("stageName");
+function apply(n) {
+  n = +n; document.body.style.setProperty("--stage", n);
+  document.getElementById("frost").style.setProperty("--frost", FROST[n]);
+  nameEl.textContent = STAGE_NAMES[n]; slider.value = n;
+  cards.forEach(function (o) {
+    if (o.done) return;
+    o.el.style.setProperty("--ice", ICE[n]); setCracks(o.cracks, CRACKS[n]);
+    if (n === 4) { o.el.classList.add("done"); o.done = true; }
+  });
+  streamEl.style.setProperty("--sice", n === 4 ? 0 : Math.max(.45, ICE[n])); setCracks(scr, CRACKS[n]);
+}
+function resetAll() {
+  cards.forEach(function (o) {
+    o.done = false; o.el.classList.remove("done"); o.el.querySelectorAll(".shard").forEach(function (s) { s.remove(); });
+  });
+  apply(0);
+}
+slider.addEventListener("input", function () {
+  if (+slider.value < 4) cards.forEach(function (o) { if (o.done) { o.done = false; o.el.classList.remove("done"); } });
+  apply(slider.value);
+});
+document.getElementById("reset").addEventListener("click", function () { clearInterval(timer); resetAll(); });
+var timer;
+document.getElementById("play").addEventListener("click", function () {
+  clearInterval(timer); resetAll(); var n = 0;
+  timer = setInterval(function () { n++; if (n > 4) { clearInterval(timer); return; } if (n === 4) cards.forEach(function (o) { if (!o.done) shatter(o.el); }); apply(n); }, 1700);
+});
+apply(0);
+
+/* snowfall, off for reduced motion */
+(function () {
+  if (reduce) return;
+  var c = document.getElementById("snow"), ctx = c.getContext("2d"), W, H, d, fl = [];
+  function size() { d = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); var n = Math.round(Math.min(130, Math.max(45, W * H / 14000))); while (fl.length < n) fl.push(mkf(true)); fl.length = n; }
+  function mkf(any) { var z = Math.random(); return { x: Math.random() * W, y: any ? Math.random() * H : -10, z: z, r: 1 + z * z * 3, v: 24 + z * 55, s: Math.random() * 6.28 }; }
+  size(); addEventListener("resize", size); var last = performance.now();
+  function tick(now) {
+    var dt = Math.min(.05, (now - last) / 1000); last = now; ctx.clearRect(0, 0, W, H);
+    fl.forEach(function (f) {
+      f.y += f.v * dt; f.x += Math.sin(now / 1500 + f.s) * 14 * dt + 6 * dt;
+      if (f.y > H + 10) { var n = mkf(false); f.x = n.x; f.y = n.y; } if (f.x > W + 10) f.x = -10;
+      var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
+      g.addColorStop(0, "rgba(255,255,255," + (.55 + f.z * .4) + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.6, 0, 6.2832); ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

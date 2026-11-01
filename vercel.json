@@ -1,0 +1,19 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/volunteers", "destination": "/volunteer" },
+    { "source": "/signup", "destination": "/volunteer" },
+    { "source": "/vendors", "destination": "/vendor" },
+    { "source": "/players", "destination": "/survey" },
+    { "source": "/player-survey", "destination": "/survey" },
+    { "source": "/sponsor", "destination": "/vendor" },
+    { "source": "/sponsors", "destination": "/vendor" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*).jpg",
+      "headers": [ { "key": "Cache-Control", "value": "public, max-age=3600" } ]
+    }
+  ]
+}

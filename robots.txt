@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /concept
+
+Sitemap: https://www.winterwonderlan.com/sitemap.xml
