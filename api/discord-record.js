@@ -54,6 +54,7 @@ module.exports = async (req, res) => {
       const u = me.status === 200 ? await me.json() : {}, c = ch.status === 200 ? await ch.json() : {};
       return send(200, { ok: true, bot: u.username || "", botStatus: me.status, channel: c.name || "", channelStatus: ch.status });
     }
+    console.log("record request for game: " + String(body.game).slice(0, 20));
     const game = GAMES[body.game], name = safeName(body.name), prev = safeName(body.prev_name), score = Math.floor(Number(body.score)), prevScore = Math.floor(Number(body.prev_score));
     if (!game || !name || !prev || !(score > prevScore) || !(prevScore > 0)) return send(400, { ok: false, error: "bad record" });
     if (isProfane(name)) return send(200, { ok: true, skipped: "name" });
