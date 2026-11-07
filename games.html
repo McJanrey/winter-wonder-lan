@@ -374,11 +374,11 @@
     // =====================================================================
     games.dash = (function () {
       const GY = 300, PX = 96;
-      let t = 0, dist = 0, gifts = 0, speed = 260, shake = 0, flash = 0, shield = 0, gx = 0, since = 0, sinceG = 0, sinceS = 0, spray = 0;
+      let t = 0, dist = 0, gifts = 0, speed = 320, shake = 0, flash = 0, shield = 0, gx = 0, since = 0, sinceG = 0, sinceS = 0, spray = 0;
       let pl = { y: GY, vy: 0, jumps: 0, rot: 0, dead: false }, holding = false, buffer = 0, obs = [], gs = [], parts = [], texts = [];
       const score = () => Math.floor(dist / 12) + gifts * 25;
       function reset() {
-        t = 0; dist = 0; gifts = 0; speed = 260; shake = 0; flash = 0; shield = 0; since = -120; sinceG = 0; sinceS = -1500; spray = 0;
+        t = 0; dist = 0; gifts = 0; speed = 320; shake = 0; flash = 0; shield = 0; since = -120; sinceG = 0; sinceS = -1500; spray = 0;
         pl = { y: GY, vy: 0, jumps: 0, rot: 0, dead: false }; holding = false; buffer = 0; obs = []; gs = []; parts = []; texts = [];
       }
       function die() { pl.dead = true; pl.vy = -520; shake = 0.4; burst(parts, PX, pl.y - 20, "#fff", 18); burst(parts, PX, pl.y - 20, "#ff6060", 10); end(score()); }
@@ -390,12 +390,12 @@
         pl.vy = pl.jumps === 0 ? -800 : -700; pl.jumps++; buffer = 0; burst(parts, PX, pl.y, "#e9e9e9", pl.jumps === 1 ? 8 : 6, true); return true;
       }
       function spawnObstacle() {
-        const hard = score() > 120, r = Math.random(); let o;
+        const hard = score() > 60, r = Math.random(); let o;
         if (r < 0.28) o = { type: "stump", w: 28, h: 32 }; else if (r < 0.52) o = { type: "coal", w: 36, h: 24 }; else if (r < 0.76) o = { type: "spike", w: 42, h: 38 };
         else if (hard) o = { type: "tree", w: 44, h: 76 }; else o = { type: "stump", w: 28, h: 32 };
         o.x = LW + 40; obs.push(o);
         let pair = false;
-        if (Math.random() < (hard ? 0.3 : 0.12) && o.type !== "tree") { obs.push({ type: o.type, w: o.w, h: o.h, x: LW + 40 + o.w + rnd(34, 52) }); pair = true; }
+        if (Math.random() < (hard ? 0.4 : 0.2) && o.type !== "tree") { obs.push({ type: o.type, w: o.w, h: o.h, x: LW + 40 + o.w + rnd(34, 52) }); pair = true; }
         since = pair ? -70 : 0;
       }
       function spawnGifts() {
@@ -408,7 +408,7 @@
         if (shake > 0) shake -= dt; if (flash > 0) flash -= dt;
         if (st === "over") { pl.vy += 2600 * dt; pl.y += pl.vy * dt; pl.rot += 9 * dt; if (pl.y >= GY) { pl.y = GY; pl.vy *= -0.35; if (Math.abs(pl.vy) < 60) pl.vy = 0; } return; }
         if (st !== "play") return;
-        t += dt; speed = Math.min(640, 260 + t * 7); const d = speed * dt;
+        t += dt; speed = Math.min(760, 320 + t * 10); const d = speed * dt;
         dist += d; since += d; sinceG += d; sinceS += d; gx = (gx + d) % 64;
         if (buffer > 0) { buffer -= dt; if (pl.jumps < 2) tryJump(); }
         let g = pl.vy > 0 ? 3300 : 2500; if (!holding && pl.vy < -260) g *= 1.9;
@@ -416,10 +416,10 @@
         if (pl.y >= GY) { if (pl.jumps > 0 || pl.vy > 200) burst(parts, PX, GY, "#fff", 6, true); pl.y = GY; pl.vy = 0; pl.jumps = 0; if (buffer > 0) tryJump(); }
         pl.rot = pl.y >= GY ? 0 : clamp(pl.vy / 1400, -0.35, 0.45);
         if (pl.y >= GY) { spray -= dt; if (spray <= 0) { spray = 0.035; parts.push({ x: PX - 22, y: GY - 2, vx: rnd(-160, -60), vy: rnd(-120, -30), age: 0, life: 0.35, c: "#fff", r: rnd(1.2, 2.6) }); } }
-        const gap = Math.max(300, speed * rnd(0.72, 1.15) * 0.95 + 120);
+        const gap = Math.max(300, speed * rnd(0.72, 1.15) * 0.85 + 100);
         if (since >= gap) spawnObstacle();
         if (sinceG >= rnd(520, 900)) { sinceG = 0; spawnGifts(); }
-        if (sinceS >= rnd(5200, 7600) && !shield) { sinceS = 0; if (!obs.some((o) => o.x > LW - 90)) gs.push({ type: "star", x: LW + 40, y: GY - rnd(80, 130), ph: 0 }); }
+        if (sinceS >= rnd(9000, 13000) && !shield) { sinceS = 0; if (!obs.some((o) => o.x > LW - 90)) gs.push({ type: "star", x: LW + 40, y: GY - rnd(80, 130), ph: 0 }); }
         const L = PX - 13, R = PX + 14, T = pl.y - 38, B = pl.y - 3;
         for (const o of obs) {
           o.x -= d;
@@ -527,8 +527,8 @@
       let t = 0, pts = 0, lives = 3, spawnT = 0, px = LW / 2, target = LW / 2, dir = 0, shake = 0, items = [], parts = [], texts = [];
       function reset() { t = 0; pts = 0; lives = 3; spawnT = 0.5; px = target = LW / 2; dir = 0; shake = 0; items = []; parts = []; texts = []; }
       function spawn() {
-        const r = Math.random(), type = r < 0.46 ? "gift" : r < 0.7 ? "flake" : r < 0.88 ? "coal" : "star";
-        items.push({ type: type, x: rnd(30, LW - 30), y: -24, v: (120 + Math.min(240, t * 4.5)) * rnd(0.85, 1.2), rot: rnd(0, 6.28), spin: rnd(-2, 2), c: COLORS[(Math.random() * 3) | 0], sway: rnd(0, 6.28) });
+        const r = Math.random(), type = r < 0.38 ? "gift" : r < 0.58 ? "flake" : r < 0.9 ? "coal" : "star";
+        items.push({ type: type, x: rnd(30, LW - 30), y: -24, v: (170 + Math.min(330, t * 7)) * rnd(0.85, 1.2), rot: rnd(0, 6.28), spin: rnd(-2, 2), c: COLORS[(Math.random() * 3) | 0], sway: rnd(0, 6.28) });
       }
       function update(dt, st) {
         stepParts(parts, dt); stepTexts(texts, dt); if (shake > 0) shake -= dt;
@@ -536,10 +536,10 @@
         t += dt;
         if (dir) target = clamp(target + dir * 520 * dt, 34, LW - 34);
         px += (target - px) * Math.min(1, dt * 16);
-        spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.26, 0.95 - t * 0.012) * rnd(0.8, 1.15); }
+        spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.2, 0.8 - t * 0.016) * rnd(0.8, 1.15); }
         for (const it of items) {
           it.y += it.v * dt; it.rot += it.spin * dt; it.x += Math.sin(t * 2 + it.sway) * 14 * dt;
-          if (!it.dead && it.y > MY - 12 && it.y < MY + 24 && Math.abs(it.x - px) < 38) {
+          if (!it.dead && it.y > MY - 12 && it.y < MY + 24 && Math.abs(it.x - px) < 30) {
             it.dead = true;
             if (it.type === "coal") { lives--; shake = 0.35; burst(parts, it.x, it.y, "#777", 12); texts.push({ x: it.x, y: it.y - 12, txt: "Ouch", c: "#ff6060", age: 0 }); if (lives <= 0) { end(pts); return; } }
             else { const p = it.type === "star" ? 30 : it.type === "gift" ? 10 : 5; pts += p; burst(parts, it.x, it.y, it.type === "star" ? "#ffd66b" : it.type === "flake" ? "#fff" : it.c, it.type === "star" ? 16 : 9); texts.push({ x: it.x, y: it.y - 12, txt: "+" + p, c: it.type === "star" ? "#ffd66b" : "#74db83", age: 0 }); }
@@ -606,8 +606,8 @@
       function spawn() {
         const row = Math.random() < 0.3 ? 0 : Math.random() < 0.55 ? 1 : 2, x = rnd(70, LW - 70);
         if (targets.some((q) => q.row === row && !q.dead && Math.abs(q.x - x) < 90)) return;
-        const r = Math.random(), kind = r < 0.6 ? "grinch" : r < 0.88 ? "santa" : "star";
-        targets.push({ kind: kind, row: row, x: x, vx: (Math.random() < 0.5 ? -1 : 1) * rnd(8, 38), age: 0, life: Math.max(0.8, rnd(1.2, 1.9) - elapsed * 0.006), dead: false, deadT: 0 });
+        const r = Math.random(), kind = r < 0.52 ? "grinch" : r < 0.9 ? "santa" : "star";
+        targets.push({ kind: kind, row: row, x: x, vx: (Math.random() < 0.5 ? -1 : 1) * rnd(20, 70), age: 0, life: Math.max(0.6, rnd(0.95, 1.5) - elapsed * 0.008), dead: false, deadT: 0 });
       }
       const popOf = (q) => {
         if (q.dead) return Math.max(0, 1 - q.deadT * 5);
@@ -625,7 +625,7 @@
         if (!hit) { combo = 0; texts.push({ x: x, y: y - 8, txt: "miss", c: "#98c6ff", age: 0 }); return; }
         hit.dead = true; hit.deadT = 0; hits++;
         const s = ROWS[hit.row].s, cy = ROWS[hit.row].y - 22 * s;
-        if (hit.kind === "santa") { pts = Math.max(0, pts - 20); time = Math.max(0, time - 3); combo = 0; shake = 0.3; burst(parts, hit.x, cy, "#ff6060", 16); texts.push({ x: hit.x, y: cy - 28, txt: "Not Santa! -20", c: "#ff6060", age: 0 }); }
+        if (hit.kind === "santa") { pts = Math.max(0, pts - 40); time = Math.max(0, time - 5); combo = 0; shake = 0.3; burst(parts, hit.x, cy, "#ff6060", 16); texts.push({ x: hit.x, y: cy - 28, txt: "Not Santa! -40", c: "#ff6060", age: 0 }); }
         else if (hit.kind === "star") { combo++; const p = 25 * mult(); pts += p; time = Math.min(60, time + 3); flash = 0.2; burst(parts, hit.x, cy, "#ffd66b", 20); texts.push({ x: hit.x, y: cy - 28, txt: "+" + p + "  +3s", c: "#ffd66b", age: 0 }); }
         else { combo++; const p = 10 * mult(); pts += p; burst(parts, hit.x, cy, "#74db83", 12); burst(parts, hit.x, cy, "#fff", 8); texts.push({ x: hit.x, y: cy - 28, txt: "+" + p, c: "#74db83", age: 0 }); }
       }
@@ -634,7 +634,7 @@
         for (const b of balls) b.t += dt / 0.14; balls = balls.filter((b) => b.t < 1);
         if (st !== "play") return;
         elapsed += dt; time -= dt;
-        spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.3, 0.85 - elapsed * 0.011) * rnd(0.8, 1.2); }
+        spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.26, 0.7 - elapsed * 0.011) * rnd(0.8, 1.2); }
         for (const q of targets) { if (q.dead) q.deadT += dt; else { q.age += dt; q.x += q.vx * dt; if (q.x < 50 || q.x > LW - 50) q.vx *= -1; } }
         targets = targets.filter((q) => q.dead ? q.deadT < 0.25 : q.age < q.life);
         if (time <= 0) { time = 0; end(pts); }
@@ -705,12 +705,12 @@
       const COLS = 6, ROWS = 3, CW = 88, CH = 92, GAP = 10, X0 = (LW - (COLS * CW + (COLS - 1) * GAP)) / 2, Y0 = 60;
       const PAL = [["#ff6060", "#ffb3b3"], ["#74db83", "#c9f5d0"], ["#57a5fc", "#cfe3fb"], ["#ffd66b", "#fff0c4"], ["#c28bff", "#e7d3ff"], ["#98c6ff", "#e9f3ff"], ["#ff9a3c", "#ffd9b3"], ["#4fd1c5", "#c8f3ee"], ["#ff7eb6", "#ffd0e4"]];
       let cards = [], first = -1, pair = null, lock = 0, moves = 0, tm = 0, peek = 0, found = 0, winT = 0, parts = [], texts = [];
-      const score = () => Math.max(60, 1600 - moves * 30 - Math.floor(tm) * 8);
+      const score = () => Math.max(60, 1600 - moves * 40 - Math.floor(tm) * 12);
       function reset() {
         const ids = []; for (let i = 0; i < 9; i++) ids.push(i, i);
         for (let i = ids.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
         cards = ids.map((d, i) => ({ d: d, f: 1, tf: 1, matched: false, x: X0 + (i % COLS) * (CW + GAP), y: Y0 + ((i / COLS) | 0) * (CH + GAP) }));
-        first = -1; pair = null; lock = 0; moves = 0; tm = 0; peek = 1.8; found = 0; winT = 0; parts = []; texts = [];
+        first = -1; pair = null; lock = 0; moves = 0; tm = 0; peek = 1; found = 0; winT = 0; parts = []; texts = [];
       }
       function update(dt, st) {
         stepParts(parts, dt); stepTexts(texts, dt);
@@ -782,9 +782,9 @@
       const SKIN = ["#f4c9a8", "#e0ac86", "#c68863", "#8d5a3b"], HATS = ["#ff6060", "#57a5fc", "#74db83", "#c28bff", "#ffd66b"];
       let hearts = 3, pts = 0, combo = 0, served = 0, order = [], pos = 0, patience = 0, maxP = 1, who = { skin: SKIN[0], hat: HATS[0] }, arrive = 0, parts = [], texts = [], shake = 0, flash = 0, pressed = -1, pressT = 0;
       function newCustomer() {
-        const n = Math.min(4, 1 + Math.floor(served / 4) + (Math.random() < 0.3 ? 1 : 0));
+        const n = Math.min(4, 1 + Math.floor(served / 3) + (Math.random() < 0.4 ? 1 : 0));
         order = Array.from({ length: n }, () => ITEMS[(Math.random() * 3) | 0]); pos = 0;
-        maxP = Math.max(2.6, 4.4 + n * 1.4 - served * 0.1); patience = maxP; arrive = 0;
+        maxP = Math.max(1.8, 3.4 + n * 1.1 - served * 0.13); patience = maxP; arrive = 0;
         who = { skin: SKIN[(Math.random() * SKIN.length) | 0], hat: HATS[(Math.random() * HATS.length) | 0] };
       }
       function reset() { hearts = 3; pts = 0; combo = 0; served = 0; parts = []; texts = []; shake = 0; flash = 0; pressed = -1; newCustomer(); }
@@ -797,7 +797,7 @@
             pts += p; served++; flash = 0.12; burst(parts, LW / 2, 150, "#74db83", 16, true);
             texts.push({ x: LW / 2, y: 70, txt: "+" + p + (combo >= 3 ? "  combo x" + combo : ""), c: "#74db83", age: 0 }); newCustomer();
           }
-        } else { combo = 0; patience = Math.max(0.01, patience - 1); shake = 0.2; texts.push({ x: BTN[i].x + 60, y: 288, txt: "Wrong!", c: "#ff6060", age: 0 }); }
+        } else { combo = 0; patience = Math.max(0.01, patience - 1.5); shake = 0.2; texts.push({ x: BTN[i].x + 60, y: 288, txt: "Wrong!", c: "#ff6060", age: 0 }); }
       }
       function press(x, y) { for (let i = 0; i < 3; i++) { const b = BTN[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y - 8 && y <= b.y + b.h + 8) { tap(i); return; } } }
       function key(k, down) { if (!down) return; const m = { "1": 0, "2": 1, "3": 2, a: 0, s: 1, d: 2, A: 0, S: 1, D: 2 }; if (k in m) tap(m[k]); }
@@ -866,15 +866,15 @@
       const BH = 26, GY2 = LH - 34, COLORS = ["#ff6060", "#74db83", "#57a5fc", "#ffd66b", "#c28bff"];
       let tower = [], cur = null, cam = 0, camT = 0, pts = 0, perfect = 0, falling = [], parts = [], texts = [], shake = 0, done = false;
       const topY = (i) => GY2 - (i + 1) * BH + cam;
-      function spawn() { const top = tower[tower.length - 1]; cur = { x: -top.w, w: top.w, dir: 1, c: COLORS[tower.length % COLORS.length], v: Math.min(560, 190 + tower.length * 9) }; }
-      function reset() { tower = [{ x: LW / 2 - 110, w: 220, c: COLORS[0] }]; pts = 0; perfect = 0; cam = 0; camT = 0; falling = []; parts = []; texts = []; shake = 0; done = false; spawn(); }
+      function spawn() { const top = tower[tower.length - 1]; cur = { x: -top.w, w: top.w, dir: 1, c: COLORS[tower.length % COLORS.length], v: Math.min(700, 240 + tower.length * 12) }; }
+      function reset() { tower = [{ x: LW / 2 - 90, w: 180, c: COLORS[0] }]; pts = 0; perfect = 0; cam = 0; camT = 0; falling = []; parts = []; texts = []; shake = 0; done = false; spawn(); }
       function press() {
         if (!cur || done) return;
         const top = tower[tower.length - 1], l = Math.max(cur.x, top.x), r = Math.min(cur.x + cur.w, top.x + top.w);
         let ow = r - l, nx = l;
         if (ow <= 0) { falling.push({ x: cur.x, w: cur.w, y: topY(tower.length), vy: 0, c: cur.c }); cur = null; done = true; shake = 0.4; end(pts); return; }
-        if (Math.abs(cur.x - top.x) < 6) {
-          perfect++; nx = top.x; ow = Math.min(top.w + (perfect >= 3 ? 8 : 0), 240); pts += 5 + perfect * 2;
+        if (Math.abs(cur.x - top.x) < 4) {
+          perfect++; nx = top.x; ow = Math.min(top.w + (perfect >= 3 ? 8 : 0), 200); pts += 5 + perfect * 2;
           burst(parts, top.x + top.w / 2, topY(tower.length), "#ffd66b", 14, true); texts.push({ x: LW / 2, y: topY(tower.length) - 14, txt: perfect >= 3 ? "Perfect x" + perfect + "!" : "Perfect!", c: "#ffd66b", age: 0 });
         } else {
           perfect = 0;
