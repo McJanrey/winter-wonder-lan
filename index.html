@@ -159,10 +159,6 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
   .cd div { padding:12px 4px; }
   .foot { margin-bottom:18px; padding:9px 24px; }
 }
-button.btn { font:inherit; text-align:left; width:100%; cursor:pointer; }
-button.btn[aria-busy="true"] { opacity:.7; cursor:progress; }
-iframe.arc { position:fixed; inset:0; width:100%; height:100%; border:0; background:transparent; z-index:2000; visibility:hidden; color-scheme:dark; }
-iframe.arc.on { visibility:visible; }
 .foot { position:relative; z-index:1; display:flex; flex-wrap:wrap; justify-content:center; gap:8px 26px; width:fit-content; max-width:calc(100% - 32px); margin:0 auto calc(48px + env(safe-area-inset-bottom,0px)); padding:12px 24px; border-radius:999px; background:rgba(0,24,50,.86); border:1px solid rgba(152,198,255,.3); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); font-weight:700; font-size:15px; }
 .foot a { display:inline-flex; align-items:center; min-height:44px; color:#98c6ff; text-decoration:underline; text-underline-offset:4px; }
 .foot a:hover { color:#fff; }
@@ -223,7 +219,7 @@ var EVENT = { date: "Saturday, December 5", time: "2 PM", place: "Nexus Esports 
 var PRIMARY = [
   { key: "SG", name: "Register on start.gg", sub: "Brackets, sign-ups and results", url: "", primary: true },
   { key: "DC", name: "Join the Discord", sub: "Announcements, matchmaking and chat", url: "https://discord.gg/wrQWj7TkDy" },
-  { key: "GM", name: "Play mini games", sub: "Six mini games with leaderboards", play: true }
+  { key: "GM", name: "Play mini games", sub: "Six mini games with leaderboards", url: "/games" }
 ];
 var SOCIALS = [
   { name: "Instagram", url: "https://www.instagram.com/winwonlaninsta" },
@@ -235,14 +231,6 @@ var SOCIALS = [
 
 function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
 function button(item) {
-  if (item.play) {
-    var b = el("button", "btn"); b.type = "button";
-    b.appendChild(el("span", "mark", item.key));
-    var lab = el("span", "label"); lab.appendChild(el("span", "name", item.name)); lab.appendChild(el("span", "sub2", item.sub)); b.appendChild(lab);
-    b.appendChild(el("span", "arrow", "→"));
-    b.addEventListener("click", function () { openArcade(b, lab.lastChild, item.sub); });
-    return b;
-  }
   var live = !!item.url;
   var a = el(live ? "a" : "div", "btn" + (item.primary ? " primary" : "") + (live ? "" : " off"));
   if (live) { a.href = item.url; if (/^https?:/.test(item.url)) { a.target = "_blank"; a.rel = "noopener"; } }
@@ -271,29 +259,6 @@ function pill(item) {
 })();
 
 /* Aurora */
-/* Winter Arcade: the mini games live in the volunteer page. Load that page in a hidden frame, show only its game window, and remove the frame when the window closes. */
-var arcFrame = null;
-function openArcade(btn, subEl, subText) {
-  if (arcFrame) return;
-  btn.setAttribute("aria-busy", "true"); subEl.textContent = "Loading…";
-  var f = arcFrame = document.createElement("iframe");
-  f.className = "arc"; f.title = "Winter Arcade"; f.src = "/volunteer";
-  function done(ok) { btn.removeAttribute("aria-busy"); subEl.textContent = subText; if (!ok) { if (f.parentNode) f.remove(); arcFrame = null; } }
-  f.addEventListener("load", function () {
-    try {
-      var d = f.contentDocument, dlg = d.getElementById("gameDlg"), go = d.getElementById("playSide"), r = btn.getBoundingClientRect(), s = d.createElement("style");
-      if (!dlg || !go) throw new Error("no arcade");
-      s.textContent = "html,body{background:transparent!important;color-scheme:dark}body>*:not(dialog):not(.morph){visibility:hidden!important}#stinger,#blizzard{display:none!important}.gcard .gname,#gameDlg .dhead strong,#lb h3{font-family:Montserrat,system-ui,sans-serif!important;font-style:normal!important;letter-spacing:0!important;text-shadow:none!important;-webkit-text-stroke:0!important}.gcard .gname{font-size:19px!important;font-weight:800!important}" +
-        "#playSide{position:fixed!important;left:" + r.left + "px!important;top:" + r.top + "px!important;width:" + r.width + "px!important;height:" + r.height + "px!important;right:auto!important;bottom:auto!important;transform:none!important;border-radius:16px!important}";
-      d.head.appendChild(s);
-      dlg.addEventListener("close", function () { f.remove(); arcFrame = null; btn.focus(); });
-      f.classList.add("on"); done(true); go.click(); try { f.contentWindow.focus(); } catch (e) {}
-    } catch (e) { done(false); location.href = "/volunteer"; }
-  });
-  f.addEventListener("error", function () { done(false); location.href = "/volunteer"; });
-  document.body.appendChild(f);
-}
-
 (function () {
   var box = document.getElementById("cd"), lab = document.getElementById("cdLabel");
   var START = Date.UTC(2026, 11, 5, 19, 0, 0), END = START + 8 * 3600 * 1000;
