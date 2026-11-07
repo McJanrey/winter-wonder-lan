@@ -1070,7 +1070,7 @@
       const GY = 300, PX = 96;
       let t = 0, dist = 0, gifts = 0, speed = 260, shake = 0, flash = 0, shield = 0, gx = 0, since = 0, sinceG = 0, sinceS = 0, spray = 0;
       let pl = { y: GY, vy: 0, jumps: 0, rot: 0, dead: false }, holding = false, buffer = 0, obs = [], gs = [], parts = [], texts = [];
-      const score = () => Math.min(19999, Math.floor(dist / 12) + gifts * 25);
+      const score = () => Math.floor(dist / 12) + gifts * 25;
       function reset() {
         t = 0; dist = 0; gifts = 0; speed = 260; shake = 0; flash = 0; shield = 0; since = -120; sinceG = 0; sinceS = -1500; spray = 0;
         pl = { y: GY, vy: 0, jumps: 0, rot: 0, dead: false }; holding = false; buffer = 0; obs = []; gs = []; parts = []; texts = [];
@@ -1277,7 +1277,7 @@
         ctx.fillStyle = "#e9e9e9"; ctx.beginPath(); ctx.moveTo(0, LH - 22); ctx.quadraticCurveTo(200, LH - 40, 400, LH - 22); ctx.quadraticCurveTo(540, LH - 10, LW, LH - 24); ctx.lineTo(LW, LH); ctx.lineTo(0, LH); ctx.fill();
         for (const it of items) (it.type === "gift" ? giftI : it.type === "flake" ? flakeI : it.type === "coal" ? coalI : starI)(it);
         mug(px, MY, time); drawParts(parts); drawTexts(texts); ctx.restore();
-        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(Math.min(19999, pts)), 16, 32);
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(pts), 16, 32);
         ctx.textAlign = "right"; ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#98c6ff"; ctx.fillText("BEST " + best.catch, LW - 16, 28);
         for (let i = 0; i < 3; i++) heart(LW / 2 - 24 + i * 24, 26, i < lives);
       }
@@ -1382,7 +1382,7 @@
         // HUD
         const f = clamp(time / START_TIME, 0, 1); ctx.fillStyle = "rgba(0,20,45,.6)"; ctx.fillRect(16, 10, LW - 32, 8);
         ctx.fillStyle = time < 10 ? "#ff6060" : "#57a5fc"; ctx.fillRect(16, 10, (LW - 32) * f, 8);
-        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(Math.min(19999, pts)), 16, 46);
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(pts), 16, 46);
         ctx.textAlign = "center"; ctx.font = "800 15px Montserrat,system-ui,sans-serif"; ctx.fillStyle = combo >= 5 ? "#ffd66b" : "#98c6ff"; ctx.fillText(combo >= 2 ? "Combo " + combo + "  x" + mult() : "", LW / 2, 40);
         ctx.textAlign = "right"; ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#98c6ff"; ctx.fillText("BEST " + best.toss, LW - 16, 36); ctx.fillText(Math.ceil(time) + "s", LW - 16, 52);
       }
@@ -1668,7 +1668,7 @@
       cur.reset(); state = "play"; scoreForm.hidden = true; saveBox.hidden = true;
     }
     function end(s) {
-      finalScore = Math.max(0, Math.min(19999, Math.floor(s))); state = "over"; deadAt = performance.now();
+      finalScore = Math.max(0, Math.floor(s)); state = "over"; deadAt = performance.now();
       if (finalScore > best[cur.id]) { best[cur.id] = finalScore; try { localStorage.setItem("wwl-best-" + cur.id, String(finalScore)); } catch (e) {} }
       onOver();
     }
