@@ -34,7 +34,7 @@
   .q { margin-top:20px; }
   .q > span { display:block; font-size:15px; font-weight:600; margin-bottom:8px; }
   .q > span small { color:var(--sky); font-weight:500; }
-  textarea, input[type=email] { width:100%; padding:10px 12px; font:inherit; font-size:16px; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
+  textarea, input[type=email], input[type=text]:not(.hp) { width:100%; padding:10px 12px; font:inherit; font-size:16px; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
   textarea { min-height:84px; resize:vertical; }
   textarea:focus, input:focus { outline:none; border-color:var(--blue); }
   .pick { display:flex; flex-wrap:wrap; gap:8px; }
@@ -132,6 +132,7 @@
 
       <fieldset data-for="Staff or volunteer" hidden>
         <legend>Your shift</legend>
+        <label class="q"><span>Discord username <small>The one in the WWL Discord server</small></span><input type="text" name="discord_user" required maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></label>
         <div class="q"><span>Did you know what your job was?</span>
           <div class="pick">
             <label><input type="radio" name="clear_job" value="Yes, clearly">Yes, clearly</label>
@@ -229,6 +230,8 @@
     msg.className = ""; msg.textContent = "";
     if (!cfg) return;
     if (cfg.signup && !f.email.value.trim()) { msg.className = "err"; msg.textContent = "Enter the email you signed up with."; f.email.focus(); return; }
+    const discord = f.discord_user;
+    if (discord && !discord.disabled && !discord.value.trim().replace(/^@/, "")) { msg.className = "err"; msg.textContent = "Enter your Discord username."; discord.focus(); return; }
     if (f.email.value && !f.email.checkValidity()) { msg.className = "err"; msg.textContent = "Check the email address."; f.email.focus(); return; }
     btn.disabled = true; btn.textContent = "Sending";
     try {
