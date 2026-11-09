@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event feedback | Winter Wonder-LAN</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Tell us how Winter Wonder-LAN 2026 went. About 2 minutes, for players, spectators, vendors and staff.">
+<meta name="theme-color" content="#001e3c">
+<link rel="canonical" href="https://www.winterwonderlan.com/feedback">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Winter Wonder-LAN">
+<meta property="og:title" content="How was Winter Wonder-LAN?">
+<meta property="og:description" content="About 2 minutes. Players, spectators, vendors and staff: tell us what to keep and what to change.">
+<meta property="og:url" content="https://www.winterwonderlan.com/feedback">
+<meta property="og:image" content="https://www.winterwonderlan.com/og-home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --navy:#001e3c; --ice:#e9e9e9; --blue:#57a5fc; --sky:#98c6ff; --green:#74db83; }
+  * { box-sizing:border-box; }
+  html { background:var(--navy); -webkit-text-size-adjust:100%; }
+  body { margin:0; color:var(--ice); font:16px/1.5 Montserrat,system-ui,-apple-system,Segoe UI,sans-serif; background:var(--navy); min-height:100vh; }
+  main { max-width:680px; margin:0 auto; padding:32px 16px 72px; }
+  .back { display:inline-block; margin:0 0 20px; color:var(--sky); font-size:14px; font-weight:600; }
+  h1 { margin:0 0 4px; font-weight:800; font-size:28px; color:#fff; }
+  .sub { color:var(--sky); margin:0 0 28px; }
+  fieldset { background:rgba(233,233,233,.06); border:1px solid rgba(152,198,255,.3); border-radius:16px; padding:22px 20px 24px; margin:0 0 20px; }
+  fieldset[hidden] { display:none; }
+  legend { float:left; width:100%; padding:0; margin:0 0 8px; font-weight:800; font-size:19px; color:var(--blue); }
+  legend + * { clear:both; }
+  .q { margin-top:20px; }
+  .q > span { display:block; font-size:15px; font-weight:600; margin-bottom:8px; }
+  .q > span small { color:var(--sky); font-weight:500; }
+  textarea, input[type=email] { width:100%; padding:10px 12px; font:inherit; font-size:16px; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
+  textarea { min-height:84px; resize:vertical; }
+  textarea:focus, input:focus { outline:none; border-color:var(--blue); }
+  .pick { display:flex; flex-wrap:wrap; gap:8px; }
+  .pick label { position:relative; display:flex; align-items:center; min-height:44px; padding:8px 16px; border:1px solid rgba(152,198,255,.4); border-radius:12px; font-weight:600; font-size:15px; cursor:pointer; }
+  .pick input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .pick label:has(input:checked) { background:var(--blue); color:var(--navy); border-color:var(--blue); }
+  .pick label:has(input:focus-visible) { outline:2px solid #fff; outline-offset:2px; }
+  .scale label { min-width:52px; justify-content:center; }
+  .ends { display:flex; justify-content:space-between; max-width:300px; font-size:12px; color:var(--sky); margin-top:4px; }
+  .roles label { flex:1 1 140px; justify-content:center; }
+  button { width:100%; min-height:54px; padding:14px; font:inherit; font-weight:800; font-size:17px; color:var(--navy); background:var(--blue); border:0; border-radius:12px; cursor:pointer; }
+  button:hover { background:var(--sky); }
+  button:disabled { opacity:.6; cursor:wait; }
+  #msg { margin-top:16px; padding:12px 14px; border-radius:10px; display:none; font-weight:600; }
+  #msg.ok { display:block; background:rgba(116,219,131,.18); color:var(--green); }
+  #msg.err { display:block; background:#2a0f1a; border:1px solid rgba(255,96,96,.6); color:#ff9a9a; }
+  .hp { position:absolute; left:-9999px; }
+  .closed { text-align:center; padding:48px 20px; background:rgba(233,233,233,.06); border:1px solid rgba(152,198,255,.3); border-radius:16px; }
+  .closed h1 { font-size:24px; }
+  .closed a { color:var(--sky); }
+  .note { font-size:13px; color:var(--sky); margin:12px 0 0; }
+  .note a { color:inherit; }
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main>
+  <a class="back" href="/">Back to event home</a>
+
+  <!-- Shown until the event day. The sheet also refuses answers before then. -->
+  <div id="closed" class="closed">
+    <h1>Feedback opens on event day</h1>
+    <p class="sub" style="margin:8px 0 0">Come back on Saturday, December 5 to tell us how Winter Wonder-LAN went. <a href="/">See the event details</a></p>
+  </div>
+
+  <div id="open" hidden>
+    <h1>How was Winter Wonder-LAN?</h1>
+    <p class="sub">About 2 minutes. Anonymous unless you leave your email.</p>
+
+    <form id="f" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="form" value="feedback">
+      <input type="hidden" name="preview" value="">
+
+      <fieldset>
+        <legend>You were a</legend>
+        <div class="pick roles">
+          <label><input type="radio" name="role" value="Player" required>Player</label>
+          <label><input type="radio" name="role" value="Spectator">Spectator</label>
+          <label><input type="radio" name="role" value="Vendor">Vendor</label>
+          <label><input type="radio" name="role" value="Staff or volunteer">Staff or volunteer</label>
+        </div>
+      </fieldset>
+
+      <fieldset id="common" hidden>
+        <legend>The event</legend>
+        <div class="q" data-scale="overall"><span>How would you rate the event overall?</span></div>
+        <div class="q" data-scale="organization"><span>How would you rate the organization? <small>Schedule, check-in, things starting on time</small></span></div>
+        <label class="q"><span>What was your favourite part?</span><textarea name="favourite" maxlength="1000"></textarea></label>
+        <label class="q"><span>What was your biggest frustration?</span><textarea name="frustration" maxlength="1000"></textarea></label>
+        <label class="q"><span>Was anything missing from your experience?</span><textarea name="missing" maxlength="1000"></textarea></label>
+      </fieldset>
+
+      <fieldset data-for="Player" hidden>
+        <legend>Playing</legend>
+        <div class="q" data-scale="brackets"><span>How fair and on time were the tournaments?</span></div>
+        <div class="q" data-scale="equipment"><span>How were the PCs, consoles and setup?</span></div>
+        <label class="q"><span>Which game should we add next year?</span><textarea name="add_game" maxlength="300" style="min-height:52px"></textarea></label>
+      </fieldset>
+
+      <fieldset data-for="Spectator" hidden>
+        <legend>Watching</legend>
+        <div class="q" data-scale="follow"><span>How easy was it to follow what was happening? <small>Screens, casting, schedule</small></span></div>
+        <div class="q"><span>What did you try?</span>
+          <div class="pick">
+            <label><input type="checkbox" name="tried" value="Watched tournaments">Watched tournaments</label>
+            <label><input type="checkbox" name="tried" value="Played casually">Played casually</label>
+            <label><input type="checkbox" name="tried" value="Ornament or cookie decorating">Ornament or cookie decorating</label>
+            <label><input type="checkbox" name="tried" value="Photo booth">Photo booth</label>
+            <label><input type="checkbox" name="tried" value="Vendors">Vendors</label>
+            <label><input type="checkbox" name="tried" value="Food and hot chocolate">Food and hot chocolate</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset data-for="Vendor" hidden>
+        <legend>Your booth</legend>
+        <div class="q" data-scale="setup"><span>How smooth was setup and load-in?</span></div>
+        <div class="q"><span>How busy was your booth?</span>
+          <div class="pick">
+            <label><input type="radio" name="traffic" value="Busy">Busy</label>
+            <label><input type="radio" name="traffic" value="Steady">Steady</label>
+            <label><input type="radio" name="traffic" value="Slow">Slow</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset data-for="Staff or volunteer" hidden>
+        <legend>Your shift</legend>
+        <div class="q"><span>Did you know what your job was?</span>
+          <div class="pick">
+            <label><input type="radio" name="clear_job" value="Yes, clearly">Yes, clearly</label>
+            <label><input type="radio" name="clear_job" value="Mostly">Mostly</label>
+            <label><input type="radio" name="clear_job" value="No">No</label>
+          </div>
+        </div>
+        <div class="q" data-scale="support"><span>Did you have what you needed? <small>Breaks, food, tools, someone to ask</small></span></div>
+      </fieldset>
+
+      <fieldset id="last" hidden>
+        <legend>Next time</legend>
+        <div class="q"><span>Would you come again?</span>
+          <div class="pick">
+            <label><input type="radio" name="again" value="Yes">Yes</label>
+            <label><input type="radio" name="again" value="Maybe">Maybe</label>
+            <label><input type="radio" name="again" value="No">No</label>
+          </div>
+        </div>
+        <label class="q"><span>What should we change next time?</span><textarea name="change" maxlength="1000"></textarea></label>
+        <label class="q"><span>Email <small>(optional, only if you want a reply)</small></span><input type="email" name="email" autocomplete="email" maxlength="200" placeholder="name@example.com"></label>
+        <p class="note">Answers go to a private sheet only the organizers can open. <a href="/privacy">Privacy</a></p>
+      </fieldset>
+
+      <button id="btn" type="submit" hidden>Send feedback</button>
+      <div id="msg" role="status"></div>
+    </form>
+  </div>
+</main>
+<script>
+  // Opens at midnight on event day in Windsor (EST, UTC-5). ?preview lets organizers check the form early; those rows are marked as tests.
+  const OPENS = Date.parse("2026-12-05T00:00:00-05:00");
+  const preview = new URLSearchParams(location.search).has("preview");
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwBDKjbbRjCsB9IGlVIW-4NOYXyB_mv-OVi-7yKKJOVH-yi-mmeKi_N5JQEFshWmVJBQg/exec";
+
+  if (Date.now() >= OPENS || preview) {
+    document.getElementById("closed").hidden = true;
+    document.getElementById("open").hidden = false;
+  }
+
+  const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = document.getElementById("btn");
+  if (preview) f.preview.value = "Yes";
+
+  // 1 to 5 scales, built once so every question looks the same.
+  document.querySelectorAll("[data-scale]").forEach((q) => {
+    const name = q.dataset.scale, box = document.createElement("div");
+    box.className = "pick scale";
+    for (let i = 1; i <= 5; i++) box.insertAdjacentHTML("beforeend", `<label><input type="radio" name="${name}" value="${i}">${i}</label>`);
+    q.append(box);
+    q.insertAdjacentHTML("beforeend", '<div class="ends"><span>1 poor</span><span>5 great</span></div>');
+  });
+
+  // Picking a role shows the shared questions plus that role's section.
+  f.addEventListener("change", (e) => {
+    if (e.target.name !== "role") return;
+    const role = e.target.value;
+    ["common", "last"].forEach((id) => (document.getElementById(id).hidden = false));
+    btn.hidden = false;
+    f.querySelectorAll("fieldset[data-for]").forEach((fs) => {
+      const on = fs.dataset.for === role;
+      fs.hidden = !on;
+      fs.querySelectorAll("input,textarea").forEach((el) => (el.disabled = !on));   // other roles' answers are never sent
+    });
+  });
+
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.className = ""; msg.textContent = "";
+    if (!f.role.value) { msg.className = "err"; msg.textContent = "Pick whether you were a player, spectator, vendor or staff."; return; }
+    if (f.email.value && !f.email.checkValidity()) { msg.className = "err"; msg.textContent = "Check the email address, or leave it empty."; f.email.focus(); return; }
+    btn.disabled = true; btn.textContent = "Sending";
+    try {
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(f)) });   // no-cors: the row is written, the reply is opaque
+      f.querySelectorAll("fieldset").forEach((fs) => (fs.hidden = true));
+      btn.hidden = true;
+      msg.className = "ok"; msg.textContent = "Thanks. Your feedback is in, and we read every answer.";
+      window.va && window.va("event", { name: "feedback_sent", role: f.role.value });
+    } catch (err) {
+      btn.disabled = false; btn.textContent = "Send feedback";
+      msg.className = "err"; msg.textContent = "Unable to send. Check your connection and try again.";
+    }
+  });
+</script>
+</body>
+</html>
