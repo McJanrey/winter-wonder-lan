@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Event feedback | Winter Wonder-LAN</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Tell us how Winter Wonder-LAN 2026 went. About 2 minutes, for players, spectators, vendors and staff.">
+<meta name="description" content="Tell us how Winter Wonder-LAN 2026 went. About 2 minutes, for players, general attendees, vendors and staff.">
 <meta name="theme-color" content="#001e3c">
 <link rel="canonical" href="https://www.winterwonderlan.com/feedback">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Winter Wonder-LAN">
 <meta property="og:title" content="How was Winter Wonder-LAN?">
-<meta property="og:description" content="About 2 minutes. Players, spectators, vendors and staff: tell us what to keep and what to change.">
+<meta property="og:description" content="About 2 minutes. Players, attendees, vendors and staff: tell us what to keep and what to change.">
 <meta property="og:url" content="https://www.winterwonderlan.com/feedback">
 <meta property="og:image" content="https://www.winterwonderlan.com/og-home.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -78,7 +78,7 @@
     <!-- /feedback with no role: public choices only. Vendor and volunteer links are shared with them directly. -->
     <div id="chooser" class="pick roles" hidden>
       <a class="choice" href="/feedback/players">I played</a>
-      <a class="choice" href="/feedback/spectators">I came to watch or hang out</a>
+      <a class="choice" href="/feedback/attendees">I came as a general attendee</a>
     </div>
 
     <form id="f" novalidate>
@@ -103,7 +103,7 @@
         <label class="q"><span>Which game should we add next year?</span><textarea name="add_game" maxlength="300" style="min-height:52px"></textarea></label>
       </fieldset>
 
-      <fieldset data-for="Spectator" hidden>
+      <fieldset data-for="General attendee" hidden>
         <legend>Watching</legend>
         <div class="q" data-scale="follow"><span>How easy was it to follow what was happening? <small>Screens, casting, schedule</small></span></div>
         <div class="q"><span>What did you try?</span>
@@ -184,15 +184,16 @@
     q.insertAdjacentHTML("beforeend", '<div class="ends"><span>1 poor</span><span>5 great</span></div>');
   });
 
-  // Each group has its own link (/feedback/players, /spectators, /vendors, /volunteers), so nobody picks a role they were not.
+  // Each group has its own link (/feedback/players, /attendees, /vendors, /volunteers), so nobody picks a role they were not.
   // Vendors and volunteers give the email they signed up with; the sheet flags answers that match no signup.
   const ROLES = {
     players:    { role: "Player",             title: "How was playing at Winter Wonder-LAN?" },
-    spectators: { role: "Spectator",          title: "How was Winter Wonder-LAN?" },
+    attendees:  { role: "General attendee",   title: "How was Winter Wonder-LAN?" },
     vendors:    { role: "Vendor",             title: "How was vending at Winter Wonder-LAN?", signup: true },
     volunteers: { role: "Staff or volunteer", title: "How was your shift at Winter Wonder-LAN?", signup: true },
   };
   ROLES.staff = ROLES.volunteers;
+  ROLES.spectators = ROLES.attendees;                                          // old link, still works
   const slug = location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html$/, "").toLowerCase();
   const cfg = ROLES[slug];
 

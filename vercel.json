@@ -9,7 +9,7 @@
     { "source": "/player-survey", "destination": "/survey" },
     { "source": "/sponsor", "destination": "/vendor" },
     { "source": "/sponsors", "destination": "/vendor" },
-    { "source": "/feedback/:role(players|spectators|vendors|volunteers|staff)", "destination": "/feedback" }
+    { "source": "/feedback/:role(players|attendees|spectators|vendors|volunteers|staff)", "destination": "/feedback" }
   ],
   "headers": [
     {
