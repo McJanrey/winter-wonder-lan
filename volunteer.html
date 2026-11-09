@@ -463,7 +463,7 @@
         <label for="discUser">Your Discord username *</label>
         <input id="discUser" name="discord_user" type="text" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Example: snowman_42 (not your display name)">
       </div>
-      <div id="discHelp" class="intro" hidden style="margin:10px 0 0">Our Discord is where shifts, updates and reminders go out. <a href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener"><b>Join the WWL Discord</b></a>, then come back and change this to Yes.</div>
+      <div id="discHelp" class="intro" hidden style="margin:10px 0 0">Discord is required to volunteer. Shifts, updates and reminders all go out there. <a href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener"><b>Join the WWL Discord</b></a>, then come back and change this to Yes.</div>
       <label for="notes">Anything else we should know? (allergies, accessibility, limits)</label>
       <textarea id="notes" name="notes"></textarea>
     </fieldset>
@@ -1926,7 +1926,7 @@
     d.innerHTML = '<div class="tb"><div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="#74db83" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 class="tt" id="thanksT">Sent!</h2><div class="tm"></div><a class="joinD" href="/api/discord-login" hidden style="margin-top:16px;padding:12px;border-radius:12px;background:#5865f2;color:#fff;font-weight:700;text-decoration:none">Connect Discord to check you are in</a><div class="joinN" hidden style="margin-top:8px;font-size:13px;opacity:.8">Takes 10 seconds. We only see your Discord name.</div><button type="button" class="ok">Close</button></div>';
     document.body.appendChild(d);
     const joinBtn = d.querySelector(".joinD"), discSel = document.getElementById("disc"); let wantJoin = false;
-    if (discSel) { const hp = document.getElementById("discHelp"); const uw = document.getElementById("discUserWrap"), ui = document.getElementById("discUser"); const sync = () => { if (hp) hp.hidden = discSel.value !== "No, not yet"; if (uw && ui) { const yes = discSel.value === "Yes"; uw.hidden = !yes; ui.required = yes; if (!yes) ui.value = ""; } }; discSel.addEventListener("change", sync); sync(); form0(); }
+    if (discSel) { const hp = document.getElementById("discHelp"); const uw = document.getElementById("discUserWrap"), ui = document.getElementById("discUser"); const sync = () => { if (hp) hp.hidden = discSel.value !== "No, not yet"; if (uw && ui) { const yes = discSel.value === "Yes"; uw.hidden = !yes; ui.required = yes; if (!yes) ui.value = ""; } discSel.setCustomValidity(discSel.value === "No, not yet" ? "Join the WWL Discord first, then pick Yes. Discord is required to volunteer." : ""); }; discSel.addEventListener("change", sync); sync(); form0(); }
     function form0() { const f0 = document.getElementById("f"); if (f0) f0.addEventListener("submit", () => { wantJoin = !!discSel; const em = document.getElementById("email"); if (joinBtn) joinBtn.href = "/api/discord-login?e=" + encodeURIComponent(em ? em.value.trim() : ""); }, true); }
     let closing = false;
     function closeIt() {
