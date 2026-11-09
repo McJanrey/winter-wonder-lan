@@ -43,7 +43,8 @@
   .pick label:has(input:focus-visible) { outline:2px solid #fff; outline-offset:2px; }
   .scale label { min-width:52px; justify-content:center; }
   .ends { display:flex; justify-content:space-between; max-width:300px; font-size:12px; color:var(--sky); margin-top:4px; }
-  .roles label { flex:1 1 140px; justify-content:center; }
+  .choice { flex:1 1 200px; display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border:1px solid rgba(152,198,255,.4); border-radius:12px; color:var(--ice); font-weight:700; text-decoration:none; text-align:center; }
+  .choice:hover, .choice:focus-visible { background:var(--blue); color:var(--navy); border-color:var(--blue); outline:none; }
   button { width:100%; min-height:54px; padding:14px; font:inherit; font-weight:800; font-size:17px; color:var(--navy); background:var(--blue); border:0; border-radius:12px; cursor:pointer; }
   button:hover { background:var(--sky); }
   button:disabled { opacity:.6; cursor:wait; }
@@ -70,23 +71,20 @@
   </div>
 
   <div id="open" hidden>
-    <h1>How was Winter Wonder-LAN?</h1>
-    <p class="sub">About 2 minutes. Anonymous unless you leave your email.</p>
+    <h1 id="title">How was Winter Wonder-LAN?</h1>
+    <p class="sub" id="lede">About 2 minutes. Anonymous unless you leave your email.</p>
+
+    <!-- /feedback with no role: public choices only. Vendor and volunteer links are shared with them directly. -->
+    <div id="chooser" class="pick roles" hidden>
+      <a class="choice" href="/feedback/players">I played</a>
+      <a class="choice" href="/feedback/spectators">I came to watch or hang out</a>
+    </div>
 
     <form id="f" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <input type="hidden" name="form" value="feedback">
       <input type="hidden" name="preview" value="">
-
-      <fieldset>
-        <legend>You were a</legend>
-        <div class="pick roles">
-          <label><input type="radio" name="role" value="Player" required>Player</label>
-          <label><input type="radio" name="role" value="Spectator">Spectator</label>
-          <label><input type="radio" name="role" value="Vendor">Vendor</label>
-          <label><input type="radio" name="role" value="Staff or volunteer">Staff or volunteer</label>
-        </div>
-      </fieldset>
+      <input type="hidden" name="role" value="">
 
       <fieldset id="common" hidden>
         <legend>The event</legend>
@@ -153,7 +151,7 @@
           </div>
         </div>
         <label class="q"><span>What should we change next time?</span><textarea name="change" maxlength="1000"></textarea></label>
-        <label class="q"><span>Email <small>(optional, only if you want a reply)</small></span><input type="email" name="email" autocomplete="email" maxlength="200" placeholder="name@example.com"></label>
+        <label class="q"><span id="emailLabel">Email <small>(optional, only if you want a reply)</small></span><input type="email" name="email" autocomplete="email" maxlength="200" placeholder="name@example.com"></label>
         <p class="note">Answers go to a private sheet only the organizers can open. <a href="/privacy">Privacy</a></p>
       </fieldset>
 
@@ -185,28 +183,56 @@
     q.insertAdjacentHTML("beforeend", '<div class="ends"><span>1 poor</span><span>5 great</span></div>');
   });
 
-  // Picking a role shows the shared questions plus that role's section.
-  f.addEventListener("change", (e) => {
-    if (e.target.name !== "role") return;
-    const role = e.target.value;
+  // Each group has its own link (/feedback/players, /spectators, /vendors, /volunteers), so nobody picks a role they were not.
+  // Vendors and volunteers give the email they signed up with; the sheet flags answers that match no signup.
+  const ROLES = {
+    players:    { role: "Player",             title: "How was playing at Winter Wonder-LAN?" },
+    spectators: { role: "Spectator",          title: "How was Winter Wonder-LAN?" },
+    vendors:    { role: "Vendor",             title: "How was vending at Winter Wonder-LAN?", signup: true },
+    volunteers: { role: "Staff or volunteer", title: "How was your shift at Winter Wonder-LAN?", signup: true },
+  };
+  ROLES.staff = ROLES.volunteers;
+  const slug = location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html$/, "").toLowerCase();
+  const cfg = ROLES[slug];
+
+  if (!cfg) {
+    document.getElementById("chooser").hidden = false;
+    f.hidden = true;
+  } else {
+    f.role.value = cfg.role;
+    document.title = cfg.title + " | Feedback";
+    document.getElementById("title").textContent = cfg.title;
     ["common", "last"].forEach((id) => (document.getElementById(id).hidden = false));
     btn.hidden = false;
     f.querySelectorAll("fieldset[data-for]").forEach((fs) => {
-      const on = fs.dataset.for === role;
+      const on = fs.dataset.for === cfg.role;
       fs.hidden = !on;
-      fs.querySelectorAll("input,textarea").forEach((el) => (el.disabled = !on));   // other roles' answers are never sent
+      fs.querySelectorAll("input,textarea").forEach((el) => (el.disabled = !on));   // other groups' questions are never sent
     });
-  });
+    let sent = null; try { sent = localStorage.getItem("wwl_feedback_" + slug); } catch (_) {}
+    if (sent && !preview) {                                                         // soft stop on repeat answers from the same phone
+      f.querySelectorAll("fieldset").forEach((fs) => (fs.hidden = true));
+      btn.hidden = true;
+      msg.className = "ok"; msg.textContent = "You already sent feedback from this device. Thanks.";
+    }
+    if (cfg.signup) {
+      f.email.required = true;
+      document.getElementById("emailLabel").textContent = "Email you signed up with";
+      document.getElementById("lede").textContent = "About 2 minutes. We use your signup email only to confirm you worked the event.";
+    }
+  }
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     msg.className = ""; msg.textContent = "";
-    if (!f.role.value) { msg.className = "err"; msg.textContent = "Pick whether you were a player, spectator, vendor or staff."; return; }
-    if (f.email.value && !f.email.checkValidity()) { msg.className = "err"; msg.textContent = "Check the email address, or leave it empty."; f.email.focus(); return; }
+    if (!cfg) return;
+    if (cfg.signup && !f.email.value.trim()) { msg.className = "err"; msg.textContent = "Enter the email you signed up with."; f.email.focus(); return; }
+    if (f.email.value && !f.email.checkValidity()) { msg.className = "err"; msg.textContent = "Check the email address."; f.email.focus(); return; }
     btn.disabled = true; btn.textContent = "Sending";
     try {
       await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(f)) });   // no-cors: the row is written, the reply is opaque
       f.querySelectorAll("fieldset").forEach((fs) => (fs.hidden = true));
+      try { localStorage.setItem("wwl_feedback_" + slug, "1"); } catch (_) {}
       btn.hidden = true;
       msg.className = "ok"; msg.textContent = "Thanks. Your feedback is in, and we read every answer.";
       window.va && window.va("event", { name: "feedback_sent", role: f.role.value });
