@@ -415,7 +415,7 @@
       <legend>Vendor Agreement</legend>
       <input type="hidden" name="terms_version" value="Vendor Agreement v1 (2026-10-23)">
       <div class="hint" style="margin:0 0 6px">Please read the agreement. It covers fees, setup, insurance, what happens if something goes wrong, cancellations and weather.</div>
-      <label class="agree"><input type="checkbox" name="agree_terms" value="Yes" required><span>I have read and agree to the <a href="vendor-terms.html" style="color:var(--sky)">Vendor Agreement</a>, and my information is accurate. *</span></label>
+      <label class="agree"><input type="checkbox" name="agree_terms" value="Yes" required><span>I have read and agree to the <a href="/vendor-terms" style="color:var(--sky)">Vendor Agreement</a>, and my information is accurate. *</span></label>
       <label class="agree"><input type="checkbox" name="ack_property" value="Yes" required><span>I understand I am responsible for my own products, equipment, cash and belongings, and the event is not responsible for loss, theft or damage. *</span></label>
       <label class="agree"><input type="checkbox" name="ack_rules" value="Yes" required><span>I will follow venue rules and staff directions, and I will tell a team lead right away about any incident, injury or damage. *</span></label>
       <label class="agree"><input type="checkbox" name="ack_stream" value="Yes" required><span>I understand the event is livestreamed and filmed, and that I, my staff and my booth may appear on camera. I will tell the people working my booth. *</span></label>
@@ -429,7 +429,7 @@
   </form>
   <div class="social">
     <div class="sl"><a href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener">Discord</a><a href="https://x.com/WinWonLAN_" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/winwonlaninsta/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/people/Winter-Wonder-LAN/61596058451029/" target="_blank" rel="noopener">Facebook</a></div>
-    <div class="more"><a href="/">Home</a><a href="/volunteer">Volunteer</a></div>
+    <div class="more"><a href="/">Home</a><a href="/volunteer">Volunteer</a><a href="/games">Games</a><a href="/privacy">Privacy</a></div>
 <div class="standby-credit" style="text-align:center;margin:14px 0 0">
   <a href="https://standby-studio.vercel.app/?ref=winterwonderlan" style="display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 12px/1 system-ui,sans-serif;letter-spacing:.01em;color:#9ea6c9;text-decoration:none;border:0;background:none;box-shadow:none;padding:0;width:auto" onmouseover="this.style.color='#e2e1ee'" onmouseout="this.style.color='#9ea6c9'">
     <svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" fill="#c0c1ff"><rect x="0" y="4" width="3" height="8" rx="1.5"/><rect x="4.25" y="0" width="3" height="16" rx="1.5"/><rect x="8.5" y="4" width="3" height="8" rx="1.5"/><rect x="12.75" y="0" width="3" height="16" rx="1.5"/><rect x="17" y="4" width="3" height="8" rx="1.5"/></svg>
@@ -494,7 +494,7 @@
     dlg.addEventListener("animationend", done, { once: true });
     setTimeout(() => { if (dlg.classList.contains("closing")) done(); }, 400);
   }
-  document.querySelector('a[href="vendor-terms.html"]').addEventListener("click", (e) => {
+  document.querySelector('a[href="/vendor-terms"]').addEventListener("click", (e) => {
     if (typeof dlg.showModal !== "function") return;
     e.preventDefault();
     const lr = e.currentTarget.getBoundingClientRect();

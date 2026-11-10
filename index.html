@@ -188,7 +188,11 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
     </ul>
   </section>
 
-  <section class="stack" id="primary" aria-label="Main links"></section>
+  <section class="stack" id="primary" aria-label="Main links">
+    <a class="btn primary" href="https://www.start.gg/wwl2026" target="_blank" rel="noopener"><span class="mark">SG</span><span class="label"><span class="name">Register on start.gg</span><span class="sub2">Brackets, sign-ups and results</span></span><span class="arrow">&rarr;</span></a>
+    <a class="btn" href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener"><span class="mark">DC</span><span class="label"><span class="name">Join the Discord</span><span class="sub2">Announcements, matchmaking and chat</span></span><span class="arrow">&rarr;</span></a>
+    <a class="btn" href="/games"><span class="mark">GM</span><span class="label"><span class="name">Play mini games</span><span class="sub2">Eleven mini games with leaderboards</span></span><span class="arrow">&rarr;</span></a>
+  </section>
 
   <section class="card count" aria-label="Countdown">
     <p class="label-row" id="cdLabel">Starts in</p>
@@ -208,7 +212,7 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
     <div class="pills" id="socials"></div>
   </section>
 </main>
-<nav class="foot" aria-label="More"><a href="/volunteer">Volunteer</a><a href="/vendors">Vendors</a><a href="/privacy">Privacy</a></nav>
+<nav class="foot" aria-label="More"><a href="/volunteer">Volunteer</a><a href="/vendor">Vendors</a><a href="/games">Games</a><a href="/privacy">Privacy</a></nav>
 <div class="standby-credit" style="text-align:center;margin:20px 0 28px;position:relative;z-index:1">
   <a href="https://standby-studio.vercel.app/?ref=winterwonderlan" style="display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 12px/1 system-ui,sans-serif;letter-spacing:.01em;color:#9ea6c9;text-decoration:none;border:0;background:none;box-shadow:none;padding:0;width:auto" onmouseover="this.style.color='#e2e1ee'" onmouseout="this.style.color='#9ea6c9'">
     <svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" fill="#c0c1ff"><rect x="0" y="4" width="3" height="8" rx="1.5"/><rect x="4.25" y="0" width="3" height="16" rx="1.5"/><rect x="8.5" y="4" width="3" height="8" rx="1.5"/><rect x="12.75" y="0" width="3" height="16" rx="1.5"/><rect x="17" y="4" width="3" height="8" rx="1.5"/></svg>
@@ -256,7 +260,8 @@ function pill(item) {
   var parts = [EVENT.date + (EVENT.time ? " · " + EVENT.time : ""), EVENT.place].filter(Boolean);
   if (EVENT.date || EVENT.place) parts.forEach(function (p) { when.appendChild(el("span", "", p)); });
   else when.appendChild(el("span", "tba", "Date and venue to be announced"));
-  PRIMARY.forEach(function (i) { document.getElementById("primary").appendChild(button(i)); });
+  var pri = document.getElementById("primary"); pri.replaceChildren();
+  PRIMARY.forEach(function (i) { pri.appendChild(button(i)); });
   SOCIALS.forEach(function (i) { document.getElementById("socials").appendChild(pill(i)); });
 })();
 // Timed game drops come from /api/lineup so unrevealed names are not in this page. The static list above is the fallback.

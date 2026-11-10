@@ -429,7 +429,7 @@
 
     <fieldset>
       <legend>Agreements</legend>
-      <label class="agree"><input type="checkbox" name="agree_waiver" value="Yes" required><span>I have read and agree to the <a href="waiver.html" style="color:var(--sky)">volunteer liability waiver and code of conduct</a>. *</span></label>
+      <label class="agree"><input type="checkbox" name="agree_waiver" value="Yes" required><span>I have read and agree to the <a href="/waiver" style="color:var(--sky)">volunteer liability waiver and code of conduct</a>. *</span></label>
       <label class="agree"><input type="checkbox" name="agree_photo" value="Yes"><span>I allow photos of me at events to be used by the organization.</span></label>
       <label for="sig">Type your full name as signature *</label>
       <input id="sig" name="signature" type="text" required>
@@ -440,7 +440,7 @@
   </form>
   <div class="social">
     <div class="sl"><a href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener">Discord</a><a href="https://x.com/WinWonLAN_" target="_blank" rel="noopener">X</a><a href="https://www.instagram.com/winwonlaninsta/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/people/Winter-Wonder-LAN/61596058451029/" target="_blank" rel="noopener">Facebook</a></div>
-    <div class="more"><a href="/">Home</a><a href="/vendors">Vendors</a></div>
+    <div class="more"><a href="/">Home</a><a href="/vendor">Vendors</a><a href="/games">Games</a><a href="/privacy">Privacy</a></div>
 <div class="standby-credit" style="text-align:center;margin:14px 0 0">
   <a href="https://standby-studio.vercel.app/?ref=winterwonderlan" style="display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 12px/1 system-ui,sans-serif;letter-spacing:.01em;color:#9ea6c9;text-decoration:none;border:0;background:none;box-shadow:none;padding:0;width:auto" onmouseover="this.style.color='#e2e1ee'" onmouseout="this.style.color='#9ea6c9'">
     <svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" fill="#c0c1ff"><rect x="0" y="4" width="3" height="8" rx="1.5"/><rect x="4.25" y="0" width="3" height="16" rx="1.5"/><rect x="8.5" y="4" width="3" height="8" rx="1.5"/><rect x="12.75" y="0" width="3" height="16" rx="1.5"/><rect x="17" y="4" width="3" height="8" rx="1.5"/></svg>
@@ -512,7 +512,7 @@
       // no-cors: Apps Script does not send CORS headers, response is opaque but the row is written.
       await fetch(ENDPOINT, { method:"POST", mode:"no-cors", body:new URLSearchParams(new FormData(f)) });
       f.reset();
-      show("Thanks! You're on the Winter Wonder-LAN crew list. We'll be in touch soon. <a href=\"https://discord.gg/wrQWj7TkDy\" target=\"_blank\" rel=\"noopener\">Join our Discord</a> for updates. Waiting? <a href=\"#\" data-play>Play mini games</a>.", "ok");
+      show("Thanks! You're on the Winter Wonder-LAN crew list. We'll be in touch soon. <a href=\"https://discord.gg/wrQWj7TkDy\" target=\"_blank\" rel=\"noopener\">Join our Discord</a> for updates. Waiting? <a href=\"/games\" data-play>Play mini games</a>.", "ok");
     } catch (err) {
       show("Could not send. Check your connection and try again.", "err");
     } finally {
@@ -529,7 +529,7 @@
     dlg.addEventListener("animationend", done, { once: true });
     setTimeout(() => { if (dlg.classList.contains("closing")) done(); }, 400);
   }
-  document.querySelector('a[href="waiver.html"]').addEventListener("click", (e) => {
+  document.querySelector('a[href="/waiver"]').addEventListener("click", (e) => {
     if (typeof dlg.showModal !== "function") return;
     e.preventDefault();
     const lr = e.currentTarget.getBoundingClientRect();
