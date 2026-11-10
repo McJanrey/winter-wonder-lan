@@ -1447,13 +1447,14 @@
       const name = pname.value.replace(/[^\w .'\-]/g, "").trim().slice(0, 24), s = finalScore, id = cur ? cur.id : null;
       const discord = pdisc.value.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 32);   // Discord usernames: a-z 0-9 _ .
       if (!name || s <= 0 || !boardOk || !id) return;
-      scoreForm.hidden = true; mine = name; lbNote.textContent = "Saving..."; sbTitle.textContent = "Saving..."; sbSub.textContent = ""; sbSkip.textContent = "Play again";
+      scoreForm.hidden = true; mine = name; sbSkip.textContent = "Play again";
       try { localStorage.setItem("wwl-snowcatch-name", name); localStorage.setItem("wwl-discord", discord); } catch (e2) {}
-      try {
-        await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams({ action: "score", game: id, name: name, score: String(s), discord: discord }) });
-        await new Promise((r) => setTimeout(r, 900));
-      } catch (e2) {}
-      loadBoard(id);
+      // Show it on the board right away; the sheet (and any Discord post) catches up in the background, then the board refreshes quietly.
+      const rows = boards[id] || [], k = name.toLowerCase(), had = rows.find((r) => r.name.toLowerCase() === k);
+      if (!had || s > had.score) boards[id] = rows.filter((r) => r.name.toLowerCase() !== k).concat([{ name: name, score: s }]).sort((a, b) => b.score - a.score).slice(0, 10);
+      renderBoard(id); updateChamp(); menuChamps();                          // renderBoard shows "Saved!" and the rank
+      fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams({ action: "score", game: id, name: name, score: String(s), discord: discord }) })
+        .then(() => fetchBoard(id)).then(() => { if (cur && cur.id === id) renderBoard(id); updateChamp(); menuChamps(); }).catch(() => {});
     });
     scoreForm.addEventListener("keydown", (e) => e.stopPropagation());     // typing a name must not trigger game controls
 
