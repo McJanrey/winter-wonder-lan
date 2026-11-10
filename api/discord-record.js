@@ -4,7 +4,7 @@
 const crypto = require("crypto");
 const API = "https://discord.com/api/v10";
 const CHANNEL = "1568435037211332668";
-const GAMES = { dash: "Snow Dash", catch: "Snow Catch", toss: "Snowball Toss", match: "Ornament Match", cocoa: "Cocoa Rush", stack: "Gift Stack" };
+const GAMES = { dash: "Snow Dash", catch: "Snow Catch", toss: "Snowball Toss", match: "Ornament Match", cocoa: "Cocoa Rush", stack: "Gift Stack", fish: "Ice Fishing", slalom: "Sled Slalom", snowman: "Snowman Builder", wrap: "Present Wrap", penguin: "Penguin Slide" };
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const safeName = (v) => String(v || "").replace(/[^\w .'\-]/g, "").trim().slice(0, 32);

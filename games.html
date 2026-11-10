@@ -328,7 +328,7 @@
     const menu = $("gMenu"), area = $("gArea"), backBtn = $("gBack"), titleEl = $("gTitle"), hint = $("gHint");
     const saveBox = $("saveBox"), sbTitle = $("sbTitle"), sbSub = $("sbSub"), sbSkip = $("sbSkip"), scoreForm = $("scoreForm"), pname = $("pname");
     const lbList = $("lbList"), lbNote = $("lbNote"), lbTitle = $("lbTitle"), champ = $("champ");
-    const ORDER = ["dash", "catch", "toss", "match", "cocoa", "stack"], games = {}, boards = {}, best = {};
+    const ORDER = ["dash", "catch", "toss", "match", "cocoa", "stack", "fish", "slalom", "snowman", "wrap", "penguin"], games = {}, boards = {}, best = {};
     let scale = 1, raf = 0, last = 0, state = "menu", cur = null, deadAt = 0, finalScore = 0, boardOk = false, mine = "";
     ORDER.forEach((id) => { best[id] = 0; boards[id] = []; try { best[id] = +localStorage.getItem("wwl-best-" + id) || 0; } catch (e) {} });
 
@@ -916,9 +916,354 @@
     })();
 
     // =====================================================================
+    // GAME 7: ICE FISHING (drop the hook through the hole, reel in fish, avoid old boots)
+    // =====================================================================
+    games.fish = (function () {
+      const HX = LW / 2, ICE = 118, DEEP = LH - 22, LANES = [168, 206, 244, 282, 318];
+      let fish = [], hook = null, pts = 0, time = 0, left = 60, spawnT = 0, parts = [], texts = [], shake = 0, caught = 0;
+      function reset() { fish = []; hook = null; pts = 0; time = 0; left = 60; spawnT = 0; parts = []; texts = []; shake = 0; caught = 0; }
+      function spawn() {
+        const r = Math.random(), boot = r < Math.min(0.4, 0.16 + time * 0.005), gold = !boot && r > 0.88;
+        const dir = Math.random() < 0.5 ? 1 : -1, y = LANES[(Math.random() * LANES.length) | 0];
+        const v = (boot ? 70 : gold ? 190 : 120) * (1 + time * 0.014) * rnd(0.85, 1.2);
+        fish.push({ kind: boot ? "boot" : gold ? "gold" : "fish", x: dir > 0 ? -40 : LW + 40, y: y, vx: v * dir, ph: rnd(0, 6), hooked: false });
+      }
+      function press() { if (!hook) hook = { y: ICE, vy: 430, load: null }; }
+      function update(dt, st) {
+        stepParts(parts, dt); stepTexts(texts, dt); if (shake > 0) shake -= dt;
+        if (st !== "play") return;
+        time += dt; left -= dt;
+        spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = Math.max(0.32, 0.95 - time * 0.011) * rnd(0.7, 1.2); }
+        for (const f of fish) if (!f.hooked) { f.x += f.vx * dt; f.ph += dt * 9; }
+        fish = fish.filter((f) => f.hooked || (f.x > -80 && f.x < LW + 80));
+        if (hook) {
+          hook.y += hook.vy * dt;
+          if (hook.vy > 0 && hook.y >= DEEP) hook.vy = -540;
+          if (!hook.load) for (const f of fish) {
+            if (!f.hooked && Math.abs(f.x - HX) < 22 && Math.abs(f.y - hook.y) < 14) { f.hooked = true; hook.load = f; hook.vy = -580; break; }
+          }
+          if (hook.load) { hook.load.x = HX; hook.load.y = hook.y + 12; }
+          if (hook.vy < 0 && hook.y <= ICE) {
+            const f = hook.load;
+            if (f) {
+              fish.splice(fish.indexOf(f), 1);
+              if (f.kind === "boot") { left = Math.max(0, left - 6); shake = 0.35; texts.push({ x: HX, y: ICE - 30, txt: "Old boot! -6s", c: "#ff6060", age: 0 }); }
+              else { const p = f.kind === "gold" ? 50 : 15; pts += p; caught++; burst(parts, HX, ICE - 6, f.kind === "gold" ? "#ffd66b" : "#57a5fc", 12, true); texts.push({ x: HX, y: ICE - 30, txt: "+" + p, c: f.kind === "gold" ? "#ffd66b" : "#74db83", age: 0 }); }
+            }
+            hook = null;
+          }
+        }
+        if (left <= 0) { left = 0; end(pts); }
+      }
+      function drawFish(f) {
+        const w = Math.sin(f.ph) * 3, d = f.vx >= 0 || f.hooked ? 1 : -1;
+        if (f.kind === "boot") {
+          ctx.fillStyle = "#6b4a2f"; ctx.fillRect(f.x - 12, f.y - 14, 12, 18); ctx.fillRect(d > 0 ? f.x - 12 : f.x - 14, f.y - 2, 26, 8);
+          ctx.fillStyle = "#3d2a1a"; ctx.fillRect(f.x - 12, f.y + 4, 26, 3); return;
+        }
+        ctx.fillStyle = f.kind === "gold" ? "#ffd66b" : "#57a5fc";
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, 15, 8, 0, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(f.x - 12 * d, f.y); ctx.lineTo(f.x - 24 * d, f.y - 8 + w); ctx.lineTo(f.x - 24 * d, f.y + 8 + w); ctx.fill();
+        ctx.fillStyle = "#001e3c"; ctx.beginPath(); ctx.arc(f.x + 8 * d, f.y - 2, 2, 0, 6.28); ctx.fill();
+      }
+      function draw(time) {
+        ctx.save(); if (shake > 0) ctx.translate(rnd(-4, 4), rnd(-4, 4));
+        nightBg(time, "#0f4a82");
+        const g = ctx.createLinearGradient(0, ICE, 0, LH); g.addColorStop(0, "#0b3d6e"); g.addColorStop(1, "#021a33");
+        ctx.fillStyle = g; ctx.fillRect(0, ICE, LW, LH - ICE);
+        ctx.fillStyle = "#cfe3fb"; ctx.fillRect(0, ICE - 12, LW, 20); ctx.fillStyle = "#e9e9e9"; ctx.fillRect(0, ICE - 14, LW, 6);
+        ctx.fillStyle = "#021a33"; ctx.beginPath(); ctx.ellipse(HX, ICE - 4, 26, 8, 0, 0, 6.28); ctx.fill();
+        // angler on the ice
+        ctx.fillStyle = "#ff6060"; ctx.fillRect(HX - 74, ICE - 52, 20, 38); ctx.fillStyle = "#ffd9b8"; ctx.beginPath(); ctx.arc(HX - 64, ICE - 60, 9, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#57a5fc"; ctx.fillRect(HX - 75, ICE - 72, 22, 7);
+        ctx.strokeStyle = "#6b4a2f"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(HX - 56, ICE - 40); ctx.lineTo(HX, ICE - 62); ctx.stroke();
+        const hy = hook ? hook.y : ICE;
+        ctx.strokeStyle = "rgba(233,233,233,.8)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(HX, ICE - 62); ctx.lineTo(HX, hy); ctx.stroke();
+        ctx.strokeStyle = "#cfd6df"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(HX + 4, hy, 5, Math.PI * 0.2, Math.PI * 1.1); ctx.stroke();
+        for (const f of fish) drawFish(f);
+        drawParts(parts); drawTexts(texts); ctx.restore();
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(pts), 16, 32);
+        ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = left < 10 ? "#ff6060" : "#98c6ff"; ctx.fillText("Time " + Math.ceil(left) + "s   Fish " + caught, 16, 52);
+        ctx.textAlign = "right"; ctx.fillStyle = "#98c6ff"; ctx.fillText("BEST " + best.fish, LW - 16, 28);
+      }
+      return { id: "fish", name: "Ice Fishing", desc: "60 seconds. Drop your hook through the ice and reel in fish. Golden fish are worth more. Old boots cost you time.",
+               help: ["Tap to drop the hook. It catches the first thing it touches.", "Gold fish +50, blue fish +15, old boot -6 seconds."], hint: "Tap, click or press Space to drop the hook. Time it so a fish swims into the line.",
+               reset: reset, update: update, draw: draw, press: press, release: function () {}, move: function () {},
+               key: function (k, down) { if (down && (k === " " || k === "ArrowDown" || k === "Enter")) press(); } };
+    })();
+
+    // =====================================================================
+    // GAME 8: SLED SLALOM (steer through the flag gates, dodge the trees)
+    // =====================================================================
+    games.slalom = (function () {
+      const PY = 92;
+      let x = LW / 2, tx = LW / 2, dirK = 0, speed = 190, t = 0, dist = 0, objs = [], lives = 3, pts = 0, combo = 0, spawnD = 0, lastCx = LW / 2, parts = [], texts = [], shake = 0, inv = 0, trail = [];
+      function reset() { x = tx = LW / 2; dirK = 0; speed = 190; t = 0; dist = 0; objs = []; lives = 3; pts = 0; combo = 0; spawnD = 120; lastCx = LW / 2; parts = []; texts = []; shake = 0; inv = 0; trail = []; }
+      const score = () => pts + Math.floor(dist / 25);
+      function spawnRow() {
+        const w = Math.max(84, 170 - t * 1.6), cx = clamp(lastCx + rnd(-190, 190), 70, LW - 70); lastCx = cx;
+        objs.push({ type: "gate", y: LH + 30, cx: cx, w: w, passed: false, c: objs.length % 2 ? "#57a5fc" : "#ff6060" });
+        const n = Math.random() < Math.min(0.9, 0.35 + t * 0.012) ? 1 + ((Math.random() * 2) | 0) : 0;
+        for (let i = 0; i < n; i++) {
+          let tx2 = rnd(20, LW - 20); if (Math.abs(tx2 - cx) < w / 2 + 26) tx2 = cx + (tx2 < cx ? -1 : 1) * (w / 2 + rnd(30, 120));
+          if (tx2 > 15 && tx2 < LW - 15) objs.push({ type: "tree", x: tx2, y: LH + rnd(80, 140) });
+        }
+      }
+      function hit(msg) {
+        if (inv > 0) return;
+        lives--; combo = 0; shake = 0.35; inv = 1.1; burst(parts, x, PY, "#ff6060", 14); texts.push({ x: x, y: PY + 40, txt: msg, c: "#ff6060", age: 0 });
+        if (lives <= 0) end(score());
+      }
+      function update(dt, st) {
+        stepParts(parts, dt); stepTexts(texts, dt); if (shake > 0) shake -= dt; if (inv > 0) inv -= dt;
+        if (st !== "play") return;
+        t += dt; speed = Math.min(540, 190 + t * 9); const dy = speed * dt; dist += dy;
+        if (dirK) tx = clamp(tx + dirK * 460 * dt, 20, LW - 20);
+        x += (clamp(tx, 20, LW - 20) - x) * Math.min(1, dt * 9);
+        spawnD -= dy; if (spawnD <= 0) { spawnRow(); spawnD = rnd(175, 235); }
+        for (const o of objs) o.y -= dy;
+        for (const p of trail) p.y -= dy; trail.push({ x: x, y: PY }); trail = trail.filter((p) => p.y > -10);
+        for (const o of objs) {
+          if (o.type === "gate" && !o.passed && o.y <= PY) {
+            o.passed = true;
+            if (Math.abs(x - o.cx) < o.w / 2 - 6) { combo++; const p = 10 + combo * 2; pts += p; texts.push({ x: o.cx, y: PY + 36, txt: combo > 2 ? "Gate x" + combo + "!" : "+" + p, c: "#74db83", age: 0 }); burst(parts, o.cx, PY, "#ffd66b", 8, true); }
+            else hit("Missed gate!");
+          }
+          if (o.type === "tree" && Math.abs(o.x - x) < 18 && Math.abs(o.y - PY) < 18) hit("Tree!");
+        }
+        objs = objs.filter((o) => o.y > -40);
+      }
+      function draw(time, st) {
+        ctx.save(); if (shake > 0) ctx.translate(rnd(-4, 4), rnd(-4, 4));
+        ctx.fillStyle = "#dfe9f5"; ctx.fillRect(0, 0, LW, LH);
+        ctx.strokeStyle = "rgba(87,165,252,.18)"; ctx.lineWidth = 1; for (let i = 0; i < 9; i++) { const yy = ((i * 47 - dist * 0.6) % LH + LH) % LH; ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(LW, yy + 30); ctx.stroke(); }
+        ctx.strokeStyle = "rgba(15,74,130,.25)"; ctx.lineWidth = 3; ctx.beginPath(); trail.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke();
+        for (const o of objs) {
+          if (o.type === "gate") {
+            for (const s of [-1, 1]) {
+              const fx = o.cx + s * o.w / 2; ctx.strokeStyle = "#001e3c"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(fx, o.y - 30); ctx.lineTo(fx, o.y + 4); ctx.stroke();
+              ctx.fillStyle = o.passed ? "rgba(0,30,60,.25)" : o.c; ctx.beginPath(); ctx.moveTo(fx, o.y - 30); ctx.lineTo(fx - s * 18, o.y - 23); ctx.lineTo(fx, o.y - 16); ctx.fill();
+            }
+          } else {
+            ctx.fillStyle = "#1f6b45"; ctx.beginPath(); ctx.moveTo(o.x, o.y - 34); ctx.lineTo(o.x - 18, o.y + 4); ctx.lineTo(o.x + 18, o.y + 4); ctx.fill();
+            ctx.fillStyle = "#e9e9e9"; ctx.beginPath(); ctx.moveTo(o.x, o.y - 34); ctx.lineTo(o.x - 8, o.y - 18); ctx.lineTo(o.x + 8, o.y - 18); ctx.fill();
+            ctx.fillStyle = "#6b4a2f"; ctx.fillRect(o.x - 3, o.y + 4, 6, 7);
+          }
+        }
+        if (!(inv > 0 && Math.floor(time * 12) % 2)) {
+          const tilt = clamp((tx - x) / 120, -0.5, 0.5);
+          ctx.save(); ctx.translate(x, PY); ctx.rotate(tilt);
+          ctx.fillStyle = "#ff6060"; ctx.fillRect(-11, -16, 22, 34); ctx.fillStyle = "#c94747"; ctx.fillRect(-13, 14, 26, 5);
+          ctx.fillStyle = "#57a5fc"; ctx.beginPath(); ctx.arc(0, -2, 9, 0, 6.28); ctx.fill(); ctx.fillStyle = "#ffd66b"; ctx.beginPath(); ctx.arc(0, -10, 5, 0, 6.28); ctx.fill();
+          ctx.restore();
+        }
+        drawParts(parts); drawTexts(texts); ctx.restore();
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#001e3c"; ctx.fillText(String(score()), 16, 32);
+        ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#0f4a82"; ctx.fillText(combo > 1 ? "Gate streak " + combo : "Through the gates!", 16, 52);
+        ctx.textAlign = "right"; ctx.fillText("BEST " + best.slalom, LW - 16, 28);
+        for (let i = 0; i < 3; i++) heart(LW - 26 - i * 22, 46, i < lives);
+      }
+      return { id: "slalom", name: "Sled Slalom", desc: "Race downhill through the flag gates. Miss a gate or hit a tree and you lose a heart. It keeps getting faster.",
+               help: ["Steer with the mouse, your finger or the arrow keys.", "Go between the flags. Three misses and you're out."], hint: "Move the mouse, drag your finger or use the arrow keys to steer between the flags.",
+               reset: reset, update: update, draw: draw, press: function (px) { if (typeof px === "number") tx = px; }, release: function () {}, move: function (px) { tx = px; },
+               key: function (k, down) { if (k === "ArrowLeft" || k === "a" || k === "A") dirK = down ? -1 : dirK === -1 ? 0 : dirK; if (k === "ArrowRight" || k === "d" || k === "D") dirK = down ? 1 : dirK === 1 ? 0 : dirK; } };
+    })();
+
+    // =====================================================================
+    // GAME 9: SNOWMAN BUILDER (drop the swinging snowball onto the stack; lean too far and it topples)
+    // =====================================================================
+    games.snowman = (function () {
+      const R = 24, STEP = 2 * R - 8, BASE = LH - 40, HANG = 64;
+      let stack = [], drop = null, falling = null, cam = 0, camT = 0, pts = 0, perfect = 0, t = 0, sw = 0, parts = [], texts = [], shake = 0, done = false;
+      const ballY = (i) => BASE - R - i * STEP + cam;
+      const swingX = () => LW / 2 + Math.sin(sw) * Math.min(230, 120 + stack.length * 9);
+      function reset() { stack = [{ x: LW / 2 }]; drop = null; falling = null; cam = camT = 0; pts = 0; perfect = 0; t = 0; sw = 0; parts = []; texts = []; shake = 0; done = false; }
+      function press() { if (!drop && !done) drop = { x: swingX(), y: HANG, vy: 0 }; }
+      function land() {
+        const top = stack[stack.length - 1], dx = drop.x - top.x;
+        if (Math.abs(dx) > R * 1.15) { falling = { x: drop.x, y: drop.y, vy: 0, vx: dx > 0 ? 140 : -140 }; drop = null; done = true; shake = 0.4; end(pts); return; }
+        let nx = drop.x;
+        if (Math.abs(dx) < 4) { perfect++; nx = top.x; pts += 5 + perfect * 2; texts.push({ x: nx, y: drop.y - 30, txt: perfect > 2 ? "Perfect x" + perfect + "!" : "Perfect!", c: "#ffd66b", age: 0 }); burst(parts, nx, drop.y, "#ffd66b", 12, true); }
+        else perfect = 0;
+        stack.push({ x: nx }); pts += 10; drop = null;
+        const com = stack.reduce((s, b) => s + b.x, 0) / stack.length;      // whole snowman's balance point
+        if (Math.abs(com - stack[0].x) > R * 1.6) { shake = 0.5; done = true; texts.push({ x: LW / 2, y: 120, txt: "Timber!", c: "#ff6060", age: 0 }); falling = { x: stack[stack.length - 1].x, y: ballY(stack.length - 1), vy: 0, vx: com > stack[0].x ? 160 : -160 }; stack.pop(); end(pts); return; }
+        camT = Math.max(0, stack.length - 4) * STEP;
+      }
+      function update(dt, st) {
+        stepParts(parts, dt); stepTexts(texts, dt); if (shake > 0) shake -= dt;
+        cam += (camT - cam) * Math.min(1, dt * 6);
+        if (falling) { falling.vy += 1400 * dt; falling.y += falling.vy * dt; falling.x += falling.vx * dt; if (falling.y > LH + 80) falling = null; }
+        if (st !== "play") return;
+        t += dt; sw += dt * Math.min(4.4, 1.7 + stack.length * 0.14);
+        if (drop) { drop.vy += 1500 * dt; drop.y += drop.vy * dt; if (drop.y >= ballY(stack.length)) { drop.y = ballY(stack.length); land(); } }
+      }
+      function ball(x, y, face) {
+        ctx.fillStyle = "#f4f8fc"; ctx.beginPath(); ctx.arc(x, y, R, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "rgba(87,165,252,.18)"; ctx.beginPath(); ctx.arc(x + 6, y + 6, R - 6, 0, 6.28); ctx.fill();
+        if (face) {
+          ctx.fillStyle = "#001e3c"; ctx.beginPath(); ctx.arc(x - 7, y - 5, 2.6, 0, 6.28); ctx.arc(x + 7, y - 5, 2.6, 0, 6.28); ctx.fill();
+          ctx.fillStyle = "#ff9a3c"; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 16, y + 3); ctx.lineTo(x, y + 5); ctx.fill();
+          ctx.fillStyle = "#001e3c"; ctx.fillRect(x - 14, y - R - 2, 28, 5); ctx.fillRect(x - 9, y - R - 18, 18, 17); ctx.fillStyle = "#ff6060"; ctx.fillRect(x - 9, y - R - 6, 18, 4);
+        } else { ctx.fillStyle = "#001e3c"; ctx.beginPath(); ctx.arc(x, y - 4, 2.4, 0, 6.28); ctx.arc(x, y + 6, 2.4, 0, 6.28); ctx.fill(); }
+      }
+      function draw(time, st) {
+        ctx.save(); if (shake > 0) ctx.translate(rnd(-4, 4), rnd(-4, 4));
+        nightBg(time, "#0f4a82");
+        ctx.fillStyle = "#e9e9e9"; ctx.fillRect(0, BASE + cam, LW, 400);
+        ctx.fillStyle = "#cfe3fb"; ctx.beginPath(); ctx.ellipse(stack[0].x, BASE + cam, 70, 8, 0, 0, 6.28); ctx.fill();
+        stack.forEach((b, i) => ball(b.x, ballY(i), i === stack.length - 1 && !drop && done));
+        if (!done) {
+          const bx = drop ? drop.x : swingX(), by = drop ? drop.y : HANG;
+          if (!drop) { ctx.strokeStyle = "rgba(233,233,233,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(LW / 2, 0); ctx.lineTo(bx, by - R); ctx.stroke(); }
+          ball(bx, by, true);
+        }
+        if (falling) ball(falling.x, falling.y, false);
+        drawParts(parts); drawTexts(texts); ctx.restore();
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(pts), 16, 32);
+        ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#98c6ff"; ctx.fillText("Height " + (stack.length - 1), 16, 52);
+        ctx.textAlign = "right"; ctx.fillText("BEST " + best.snowman, LW - 16, 28);
+      }
+      return { id: "snowman", name: "Snowman Builder", desc: "Drop the swinging snowball onto your snowman. Off-center drops make it lean, and lean too far and it topples.",
+               help: ["Tap to drop the swinging snowball.", "Stay centered. A leaning snowman falls over."], hint: "Tap, click or press Space to drop. Perfect drops score bonus points and keep him straight.",
+               reset: reset, update: update, draw: draw, press: press, release: function () {}, move: function () {},
+               key: function (k, down) { if (down && (k === " " || k === "ArrowDown" || k === "Enter")) press(); } };
+    })();
+
+    // =====================================================================
+    // GAME 10: PRESENT WRAP (rhythm: tap as each bow reaches the ring)
+    // =====================================================================
+    games.wrap = (function () {
+      const TX = 118, TY = 190, SPEED = 300, MAXMISS = 5, LATE = 0.17;
+      let notes = [], t = 0, nextBeat = 0, pts = 0, combo = 0, misses = 0, wrapped = 0, pulse = 0, lastBeat = -1, parts = [], texts = [], shake = 0;
+      const beat = () => 60 / Math.min(176, 92 + t * 1.7);
+      function reset() { notes = []; t = 0; nextBeat = 1.4; pts = 0; combo = 0; misses = 0; wrapped = 0; pulse = 0; lastBeat = -1; parts = []; texts = []; shake = 0; }
+      function schedule() {
+        while (nextBeat < t + (LW - TX + 40) / SPEED) {
+          notes.push({ time: nextBeat, hit: false, miss: false, c: ["#ff6060", "#57a5fc", "#74db83", "#ffd66b", "#c28bff"][notes.length % 5] });
+          const r = Math.random();
+          nextBeat += beat() * (t > 18 && r < 0.22 ? 0.5 : r > 0.85 ? 2 : 1);
+        }
+      }
+      function miss(txt) { misses++; combo = 0; shake = 0.25; texts.push({ x: TX, y: TY - 46, txt: txt, c: "#ff6060", age: 0 }); if (misses >= MAXMISS) end(pts); }
+      function press() {
+        let n = null;
+        for (const x of notes) if (!x.hit && !x.miss && (!n || Math.abs(x.time - t) < Math.abs(n.time - t))) n = x;
+        const d = n ? Math.abs(n.time - t) : 99;
+        if (d < 0.06) { n.hit = true; combo++; wrapped++; pts += 20 + combo * 2; burst(parts, TX, TY, "#ffd66b", 14, true); texts.push({ x: TX, y: TY - 46, txt: "Perfect!", c: "#ffd66b", age: 0 }); }
+        else if (d < 0.13) { n.hit = true; combo++; wrapped++; pts += 10 + combo; burst(parts, TX, TY, n.c, 8, true); texts.push({ x: TX, y: TY - 46, txt: "Good", c: "#74db83", age: 0 }); }
+        else if (d < 0.26) { n.miss = true; miss(n.time > t ? "Early" : "Late"); }
+        else combo = 0;                                                      // tapping on nothing breaks the streak
+      }
+      function update(dt, st) {
+        stepParts(parts, dt); stepTexts(texts, dt); if (shake > 0) shake -= dt; if (pulse > 0) pulse -= dt * 4;
+        if (st !== "play") return;
+        t += dt; schedule();
+        const b = Math.floor(t / beat()); if (b !== lastBeat) { lastBeat = b; pulse = 1; }
+        for (const n of notes) if (!n.hit && !n.miss && t - n.time > LATE) { n.miss = true; miss("Miss"); if (misses >= MAXMISS) return; }
+        notes = notes.filter((n) => TX + (n.time - t) * SPEED > -40);
+      }
+      function bow(x, y, c, s) {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x - 11 * s, y, 11 * s, 7 * s, -0.35, 0, 6.28); ctx.ellipse(x + 11 * s, y, 11 * s, 7 * s, 0.35, 0, 6.28); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 10 * s, y + 16 * s); ctx.lineTo(x - 4 * s, y + 15 * s); ctx.moveTo(x + 3, y); ctx.lineTo(x + 10 * s, y + 16 * s); ctx.lineTo(x + 4 * s, y + 15 * s); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, y, 4.5 * s, 0, 6.28); ctx.fill();
+      }
+      function draw(time) {
+        ctx.save(); if (shake > 0) ctx.translate(rnd(-3, 3), rnd(-3, 3));
+        nightBg(time, "#3a1d4a");
+        ctx.fillStyle = "rgba(233,233,233,.08)"; ctx.fillRect(0, TY - 30, LW, 60);
+        ctx.strokeStyle = "rgba(233,233,233,.25)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, TY); ctx.lineTo(LW, TY); ctx.stroke();
+        const pr = 28 + Math.max(0, pulse) * 6;
+        ctx.strokeStyle = "#ffd66b"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(TX, TY, pr, 0, 6.28); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,214,107,.35)"; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(TX, TY, pr + 8, 0, 6.28); ctx.stroke();
+        for (const n of notes) { if (n.hit) continue; const x = TX + (n.time - t) * SPEED; ctx.globalAlpha = n.miss ? 0.3 : 1; bow(x, TY - 4, n.c, 1); ctx.globalAlpha = 1; }
+        // wrapped presents pile up along the bottom
+        const shown = Math.min(wrapped, 22);
+        for (let i = 0; i < shown; i++) { const x = 20 + i * 28, c = ["#ff6060", "#57a5fc", "#74db83", "#ffd66b", "#c28bff"][i % 5]; ctx.fillStyle = c; ctx.fillRect(x, LH - 40, 22, 22); ctx.fillStyle = "#e9e9e9"; ctx.fillRect(x + 9, LH - 40, 4, 22); }
+        drawParts(parts); drawTexts(texts); ctx.restore();
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(pts), 16, 32);
+        ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#98c6ff"; ctx.fillText(combo > 1 ? "Combo " + combo : "Wrapped " + wrapped, 16, 52);
+        ctx.textAlign = "right"; ctx.fillText("BEST " + best.wrap, LW - 16, 28);
+        for (let i = 0; i < MAXMISS; i++) heart(LW - 26 - i * 22, 46, i < MAXMISS - misses);
+      }
+      return { id: "wrap", name: "Present Wrap", desc: "A rhythm game. Tap as each bow hits the gold ring to wrap a present. The beat speeds up. Five misses and the shop closes.",
+               help: ["Tap right as a bow reaches the gold ring.", "Perfect timing scores double. Five misses ends it."], hint: "Tap, click or press Space on the beat, when a bow is inside the gold ring.",
+               reset: reset, update: update, draw: draw, press: press, release: function () {}, move: function () {},
+               key: function (k, down) { if (down && (k === " " || k === "ArrowDown" || k === "Enter")) press(); } };
+    })();
+
+    // =====================================================================
+    // GAME 11: PENGUIN SLIDE (jump the gaps between ice floes, grab fish)
+    // =====================================================================
+    games.penguin = (function () {
+      const GY = 288, PX = 110;
+      let h = 0, vh = 0, grounded = true, holding = false, speed = 250, t = 0, dist = 0, floes = [], fishes = [], pts = 0, parts = [], texts = [], dead = false, deadT = 0;
+      const score = () => pts + Math.floor(dist / 12);
+      function gen() {
+        let last = floes[floes.length - 1];
+        while (last.x + last.w < LW + 420) {
+          const gap = Math.min(190, rnd(70, 112) * Math.pow(speed / 250, 0.7)), w = Math.max(90, rnd(150, 340) - t * 2.2), nx = last.x + last.w + gap;
+          if (Math.random() < 0.7) fishes.push({ x: last.x + last.w + gap / 2, y: GY - rnd(70, 125), ph: rnd(0, 6) });
+          floes.push({ x: nx, w: w }); last = floes[floes.length - 1];
+        }
+      }
+      function reset() { h = 0; vh = 0; grounded = true; holding = false; speed = 250; t = 0; dist = 0; floes = [{ x: -40, w: 760 }]; fishes = []; pts = 0; parts = []; texts = []; dead = false; deadT = 0; gen(); }
+      const onFloe = () => floes.some((f) => PX + 10 > f.x && PX - 10 < f.x + f.w);
+      function press() { if (grounded && !dead) { vh = 660; grounded = false; } holding = true; }
+      function release() { if (holding && vh > 0) vh *= 0.55; holding = false; }
+      function update(dt, st) {
+        stepParts(parts, dt); stepTexts(texts, dt);
+        if (dead) { deadT += dt; h -= 120 * dt; return; }
+        if (st !== "play") return;
+        t += dt; speed = Math.min(640, 250 + t * 7.5); const dx = speed * dt; dist += dx;
+        for (const f of floes) f.x -= dx; for (const f of fishes) { f.x -= dx; f.ph += dt * 5; }
+        floes = floes.filter((f) => f.x + f.w > -60); fishes = fishes.filter((f) => f.x > -40 && !f.got); gen();
+        if (grounded && !onFloe()) grounded = false;
+        if (!grounded) {
+          vh -= (holding && vh > 0 ? 1500 : 2500) * dt; h += vh * dt;
+          if (h <= 0 && vh < 0) {
+            if (onFloe() && h > -14) { h = 0; vh = 0; grounded = true; }
+            else if (h < -18) { dead = true; burst(parts, PX, GY + 8, "#98c6ff", 22, true); texts.push({ x: PX, y: GY - 50, txt: "Splash!", c: "#98c6ff", age: 0 }); end(score()); return; }
+          }
+        }
+        for (const f of fishes) if (!f.got && Math.hypot(f.x - PX, f.y - (GY - h - 18)) < 28) { f.got = true; pts += 25; burst(parts, f.x, f.y, "#ffd66b", 10, true); texts.push({ x: f.x, y: f.y - 18, txt: "+25", c: "#ffd66b", age: 0 }); }
+      }
+      function draw(time) {
+        nightBg(time, "#0f4a82");
+        const g = ctx.createLinearGradient(0, GY, 0, LH); g.addColorStop(0, "#0b3d6e"); g.addColorStop(1, "#021a33");
+        ctx.fillStyle = g; ctx.fillRect(0, GY + 6, LW, LH - GY);
+        ctx.strokeStyle = "rgba(152,198,255,.35)"; ctx.lineWidth = 2; ctx.beginPath(); for (let x = 0; x <= LW; x += 16) ctx.lineTo(x, GY + 14 + Math.sin(x * 0.05 + time * 3) * 3); ctx.stroke();
+        for (const f of floes) { ctx.fillStyle = "#cfe3fb"; ctx.fillRect(f.x, GY, f.w, 22); ctx.fillStyle = "#f4f8fc"; ctx.fillRect(f.x, GY - 4, f.w, 8); ctx.fillStyle = "rgba(87,165,252,.35)"; ctx.fillRect(f.x, GY + 16, f.w, 6); }
+        for (const f of fishes) { const y = f.y + Math.sin(f.ph) * 4; ctx.fillStyle = "#ffd66b"; ctx.beginPath(); ctx.ellipse(f.x, y, 11, 6, 0, 0, 6.28); ctx.fill(); ctx.beginPath(); ctx.moveTo(f.x - 9, y); ctx.lineTo(f.x - 18, y - 6); ctx.lineTo(f.x - 18, y + 6); ctx.fill(); }
+        // penguin, sliding on its belly
+        const py = GY - h - 2;
+        ctx.save(); ctx.translate(PX, py); ctx.rotate(grounded ? -0.15 : clamp(-vh / 1400, -0.5, 0.5));
+        ctx.fillStyle = "#0b1626"; ctx.beginPath(); ctx.ellipse(0, -16, 22, 15, 0, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#e9e9e9"; ctx.beginPath(); ctx.ellipse(2, -11, 16, 9, 0, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#0b1626"; ctx.beginPath(); ctx.arc(19, -24, 10, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(23, -27, 3, 0, 6.28); ctx.fill(); ctx.fillStyle = "#001e3c"; ctx.beginPath(); ctx.arc(24, -27, 1.5, 0, 6.28); ctx.fill();
+        ctx.fillStyle = "#ff9a3c"; ctx.beginPath(); ctx.moveTo(28, -24); ctx.lineTo(37, -21); ctx.lineTo(28, -19); ctx.fill(); ctx.fillRect(-24, -10, 8, 4);
+        ctx.restore();
+        drawParts(parts); drawTexts(texts);
+        ctx.textAlign = "left"; ctx.font = "800 22px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(String(score()), 16, 32);
+        ctx.font = "700 13px Montserrat,system-ui,sans-serif"; ctx.fillStyle = "#98c6ff"; ctx.fillText("Distance " + Math.floor(dist / 40) + "m", 16, 52);
+        ctx.textAlign = "right"; ctx.fillText("BEST " + best.penguin, LW - 16, 28);
+      }
+      return { id: "penguin", name: "Penguin Slide", desc: "Slide across the ice and jump the gaps between floes. Grab the fish. Fall in the water and it's over.",
+               help: ["Tap to jump. Hold for a longer jump.", "Don't fall in the water. Fish are +25."], hint: "Tap, click or press Space to jump. Hold it down to jump further.",
+               reset: reset, update: update, draw: draw, press: press, release: release, move: function () {},
+               key: function (k, down) { if (k === " " || k === "ArrowUp" || k === "w" || k === "W") { if (down) press(); else release(); } } };
+    })();
+
+    // =====================================================================
     // HOST: menu, overlays, game flow
     // =====================================================================
     const ICONS = {
+      fish: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="2" y="9" width="44" height="6" rx="3" fill="#cfe3fb"/><ellipse cx="24" cy="12" rx="9" ry="3" fill="#021a33"/><path d="M24 2v26" stroke="#e9e9e9" stroke-width="1.6"/><ellipse cx="22" cy="35" rx="12" ry="7" fill="#57a5fc"/><path d="M32 35l10-7v14z" fill="#57a5fc"/><circle cx="16" cy="33" r="1.8" fill="#001e3c"/></svg>',
+      slalom: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M9 6v34M39 6v34" stroke="#e9e9e9" stroke-width="2.5" stroke-linecap="round"/><path d="M9 6l13 5-13 5z" fill="#ff6060"/><path d="M39 6l-13 5 13 5z" fill="#57a5fc"/><rect x="19" y="27" width="10" height="15" rx="2" fill="#ff6060"/><circle cx="24" cy="27" r="5" fill="#ffd66b"/></svg>',
+      snowman: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><circle cx="24" cy="36" r="10" fill="#e9e9e9"/><circle cx="24" cy="21" r="7.5" fill="#e9e9e9"/><rect x="16" y="11" width="16" height="3" fill="#001e3c"/><rect x="19" y="3" width="10" height="9" fill="#001e3c"/><rect x="19" y="9" width="10" height="2" fill="#ff6060"/><circle cx="21" cy="19" r="1.3" fill="#001e3c"/><circle cx="27" cy="19" r="1.3" fill="#001e3c"/><path d="M24 21l7 2-7 1z" fill="#ff9a3c"/></svg>',
+      wrap: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="8" y="22" width="32" height="20" rx="2" fill="#c28bff"/><rect x="21" y="22" width="6" height="20" fill="#ffd66b"/><ellipse cx="16" cy="16" rx="8" ry="5" fill="#ffd66b" transform="rotate(-20 16 16)"/><ellipse cx="32" cy="16" rx="8" ry="5" fill="#ffd66b" transform="rotate(20 32 16)"/><circle cx="24" cy="18" r="3.5" fill="#ff6060"/></svg>',
+      penguin: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M3 42h42" stroke="#98c6ff" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="32" rx="15" ry="9" fill="#0b1626"/><ellipse cx="23" cy="35" rx="10" ry="5" fill="#e9e9e9"/><circle cx="34" cy="25" r="7" fill="#0b1626"/><circle cx="36" cy="23" r="1.8" fill="#fff"/><path d="M40 25l6 2-6 2z" fill="#ff9a3c"/></svg>',
       cocoa: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M15 5c-3 3 3 5 0 9M24 3c-3 3 3 5 0 9M33 5c-3 3 3 5 0 9" stroke="#e9e9e9" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M8 18h30l-3 20q-12 6-24 0z" fill="#e9e9e9"/><path d="M38 23h3a6 6 0 0 1 0 12h-5" stroke="#e9e9e9" stroke-width="4" fill="none"/><ellipse cx="23" cy="18" rx="15" ry="4" fill="#6b3d1e"/><circle cx="19" cy="17" r="3" fill="#fff"/><circle cx="27" cy="18" r="2.4" fill="#fff"/></svg>',
       stack: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><rect x="9" y="30" width="30" height="12" fill="#57a5fc"/><rect x="21" y="30" width="6" height="12" fill="#e9e9e9"/><rect x="12" y="19" width="24" height="11" fill="#ff6060"/><rect x="21" y="19" width="6" height="11" fill="#e9e9e9"/><rect x="15" y="9" width="18" height="10" fill="#74db83"/><rect x="21" y="9" width="6" height="10" fill="#e9e9e9"/><path d="M24 9c-6-8-12-2-6 0zm0 0c6-8 12-2 6 0z" fill="#e9e9e9"/></svg>',
       dash: '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><path d="M5 38h32q7 0 4-9" stroke="#98c6ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="9" y="32" width="28" height="5" rx="2" fill="#ff6060"/><circle cx="22" cy="24" r="8" fill="#e9e9e9"/><circle cx="22" cy="13" r="5.5" fill="#f3f6fa"/><rect x="17" y="4" width="10" height="7" fill="#001e3c"/><rect x="14" y="10" width="16" height="2.5" fill="#001e3c"/></svg>',
