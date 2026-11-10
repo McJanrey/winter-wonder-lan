@@ -1418,10 +1418,13 @@
     }
     async function fetchBoard(id) {
       if (typeof ENDPOINT === "undefined" || ENDPOINT.startsWith("PASTE_")) return null;
-      try {
-        const r = await fetch(ENDPOINT + "?action=scores&game=" + id + "&t=" + Date.now(), { cache: "no-store" });
-        const d = await r.json(); if (d && Array.isArray(d.scores)) { boardOk = true; boards[id] = d.scores; return d.scores; }
-      } catch (e) {}
+      for (let tries = 0; tries < 3; tries++) {                               // Apps Script sometimes never answers a request: time out and retry
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const r = await fetch(ENDPOINT + "?action=scores&game=" + id + "&t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+          const d = await r.json(); if (d && Array.isArray(d.scores)) { boardOk = true; boards[id] = d.scores; return d.scores; }
+        } catch (e) {} finally { clearTimeout(timer); }
+      }
       return null;
     }
     async function loadBoard(id) {
@@ -1430,7 +1433,9 @@
       if (rows) { if (cur && cur.id === id) renderBoard(id); } else if (cur && cur.id === id) lbNote.textContent = "Leaderboard offline. Your best this session: " + best[id];
       updateChamp(); menuChamps();
     }
-    async function loadAll() { await Promise.all(ORDER.map(fetchBoard)); updateChamp(); menuChamps(); if (cur) renderBoard(cur.id); }
+    async function loadAll() {                                               // show each board as it lands; one slow game must not blank the rest
+      await Promise.all(ORDER.map((id) => fetchBoard(id).then((rows) => { if (rows) { updateChamp(); menuChamps(); if (cur && cur.id === id) renderBoard(id); } })));
+    }
 
     // champion banner on the main page rotates through the games that have scores
     let champIdx = 0;
