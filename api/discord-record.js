@@ -39,6 +39,20 @@ function isProfane(text) {
   return false;
 }
 
+// Exact Discord username -> member ID in the WWL server, or "" (not given, not in the server, or lookup failed: the post still goes out).
+async function memberId(raw, auth) {
+  const u = String(raw || "").trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 32);
+  const guild = process.env.DISCORD_GUILD_ID;
+  if (!u || !guild) return "";
+  try {
+    const r = await fetch(`${API}/guilds/${guild}/members/search?limit=10&query=${encodeURIComponent(u)}`, { headers: auth });
+    if (r.status !== 200) return "";
+    const list = await r.json();
+    const hit = (Array.isArray(list) ? list : []).find((m) => m.user && String(m.user.username).toLowerCase() === u);
+    return hit ? String(hit.user.id) : "";
+  } catch (e) { return ""; }
+}
+
 module.exports = async (req, res) => {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
@@ -60,8 +74,10 @@ module.exports = async (req, res) => {
     if (!game || !name || !(score > 0) || (!first && (!prev || !(score > prevScore) || !(prevScore > 0)))) return send(400, { ok: false, error: "bad record" });
     if (isProfane(name)) return send(200, { ok: true, skipped: "name" });
     const beat = first ? "the first score on the board" : name.toLowerCase() === prev.toLowerCase() ?`beating their own ${prevScore.toLocaleString("en-CA")}` : `beating ${md(prev)}'s ${prevScore.toLocaleString("en-CA")}`;
-    const content = `🏆 **${first ? "First" : "New"} Winter Arcade record!**\n**${md(name)}** scored **${score.toLocaleString("en-CA")}** in ${game}, ${beat}.\nThink you can beat it? <https://www.winterwonderlan.com/games>`;
-    const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+    const userId = await memberId(body.discord, auth);                    // ping them only if that exact username is in the server
+    const tag = userId ? ` (<@${userId}>)` : "";
+    const content = `🏆 **${first ? "First" : "New"} Winter Arcade record!**\n**${md(name)}**${tag} scored **${score.toLocaleString("en-CA")}** in ${game}, ${beat}.\nThink you can beat it? <https://www.winterwonderlan.com/games>`;
+    const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [], users: userId ? [userId] : [] } }) });
     return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
   } catch (e) {
     return send(502, { ok: false, error: "post failed" });

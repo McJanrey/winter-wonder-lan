@@ -118,9 +118,9 @@
   .gwrap { position:relative; margin:0 auto; width:min(100%, 680px, calc((88vh - 190px) * 1.7778)); }
   #gc { display:block; width:100%; aspect-ratio:16/9; border-radius:12px; touch-action:none; cursor:crosshair; background:#001e3c; }
   #gameDlg .ghint { margin:10px 0 0; font-size:13px; color:var(--sky); }
-  #scoreForm { display:flex; gap:8px; margin:12px auto 0; max-width:520px; }
+  #scoreForm { display:flex; flex-wrap:wrap; gap:8px; margin:12px auto 0; max-width:520px; }
   #scoreForm[hidden] { display:none; }
-  #scoreForm input { flex:1; min-width:0; padding:10px 12px; font:inherit; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
+  #scoreForm input { flex:1 1 150px; min-width:0; padding:10px 12px; font:inherit; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
   #scoreForm input:focus { outline:none; border-color:var(--blue); }
   #scoreForm button { width:auto; padding:10px 16px; }
   #lb { max-width:520px; margin:14px auto 0; text-align:left; }
@@ -161,6 +161,7 @@
   #sbSub { font-size:13px; color:var(--sky); margin-top:2px; min-height:1.2em; }
   #saveBox #scoreForm { margin:10px auto 0; max-width:none; }
   #saveBox #scoreForm input { font-size:16px; font-weight:700; }
+  #saveBox #scoreForm input::placeholder { font-weight:500; }
   .sbBtn { width:auto; margin-top:10px; padding:8px 16px; font-size:13px; background:transparent; color:var(--ice); border:1px solid rgba(152,198,255,.5); }
   .sbBtn:hover { background:var(--blue); color:var(--navy); }
   #gameDlg .hbtns { display:flex; gap:8px; }
@@ -232,7 +233,7 @@
     .gcard svg { grid-row:1 / span 3; width:42px; height:42px; margin:0; }
     .gcard .gname, .gcard .gdesc, .gcard .gchamp { grid-column:2; }
     .gcard .gname { font-size:16px; } .gcard .gdesc { font-size:12px; line-height:1.4; } .gcard .gchamp { margin-top:3px; font-size:11.5px; }
-    #saveBox { left:3%; right:3%; bottom:4%; padding:10px 10px 10px; }
+    #saveBox { position:static; margin-top:10px; padding:10px; }   /* below the game on phones: the two-box form is too tall to sit on top of it */
     #sbTitle { font-size:16px; } #sbSub { font-size:12px; }
     #scoreForm input { min-height:46px; }
     .sbBtn { min-height:44px; }
@@ -305,7 +306,7 @@
         <div id="saveBox" hidden>
           <div id="sbTitle"></div>
           <div id="sbSub"></div>
-          <form id="scoreForm" hidden><input id="pname" maxlength="32" placeholder="Your Discord username" autocomplete="nickname" required><button type="submit">Save score</button></form>
+          <form id="scoreForm" hidden><input id="pname" maxlength="24" placeholder="Your name" autocomplete="name" aria-label="Your name" required><input id="pdisc" maxlength="33" placeholder="Discord (optional)" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Discord username, optional"><button type="submit">Save score</button></form>
           <button type="button" id="sbSkip" class="sbBtn">Skip and play again</button>
         </div>
       </div>
@@ -326,7 +327,7 @@
     const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pad = (n) => String(n).padStart(5, "0");
     const $ = (id) => document.getElementById(id);
     const menu = $("gMenu"), area = $("gArea"), backBtn = $("gBack"), titleEl = $("gTitle"), hint = $("gHint");
-    const saveBox = $("saveBox"), sbTitle = $("sbTitle"), sbSub = $("sbSub"), sbSkip = $("sbSkip"), scoreForm = $("scoreForm"), pname = $("pname");
+    const saveBox = $("saveBox"), sbTitle = $("sbTitle"), sbSub = $("sbSub"), sbSkip = $("sbSkip"), scoreForm = $("scoreForm"), pname = $("pname"), pdisc = $("pdisc");
     const lbList = $("lbList"), lbNote = $("lbNote"), lbTitle = $("lbTitle"), champ = $("champ");
     const ORDER = ["dash", "catch", "toss", "match", "cocoa", "stack", "fish", "slalom", "snowman", "wrap", "penguin"], games = {}, boards = {}, best = {};
     let scale = 1, raf = 0, last = 0, state = "menu", cur = null, deadAt = 0, finalScore = 0, boardOk = false, mine = "";
@@ -1365,7 +1366,7 @@
     addEventListener("keyup", (e) => { if (dlg.open && cur && state === "play") cur.key(e.key, false); });
 
     // ---- leaderboards ----
-    try { pname.value = localStorage.getItem("wwl-snowcatch-name") || ""; } catch (e) {}
+    try { pname.value = localStorage.getItem("wwl-snowcatch-name") || ""; pdisc.value = localStorage.getItem("wwl-discord") || ""; } catch (e) {}
     function renderBoard(id) {
       const rows = boards[id]; lbList.replaceChildren();
       for (const r of rows) {
@@ -1430,19 +1431,20 @@
     function onOver() {
       if (finalScore > 0 && boardOk) {
         sbTitle.textContent = "Score " + finalScore + (finalScore >= best[cur.id] ? " - new best!" : "");
-        sbSub.textContent = "Save with your Discord username and stay in the server to be in the ticket giveaway"; sbSkip.textContent = "Skip and play again";
+        sbSub.textContent = "Hold the top score in a game for 2 raffle tickets. Add your Discord so we can tag you."; sbSkip.textContent = "Skip and play again";
         scoreForm.hidden = false; saveBox.hidden = false; setTimeout(() => pname.focus(), 450);
       }
     }
     sbSkip.addEventListener("click", () => { saveBox.hidden = true; scoreForm.hidden = true; start(); });
     scoreForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = pname.value.replace(/[^\w .'\-]/g, "").trim().slice(0, 32), s = finalScore, id = cur ? cur.id : null;
+      const name = pname.value.replace(/[^\w .'\-]/g, "").trim().slice(0, 24), s = finalScore, id = cur ? cur.id : null;
+      const discord = pdisc.value.trim().replace(/^@/, "").toLowerCase().replace(/[^a-z0-9_.]/g, "").slice(0, 32);   // Discord usernames: a-z 0-9 _ .
       if (!name || s <= 0 || !boardOk || !id) return;
       scoreForm.hidden = true; mine = name; lbNote.textContent = "Saving..."; sbTitle.textContent = "Saving..."; sbSub.textContent = ""; sbSkip.textContent = "Play again";
-      try { localStorage.setItem("wwl-snowcatch-name", name); } catch (e2) {}
+      try { localStorage.setItem("wwl-snowcatch-name", name); localStorage.setItem("wwl-discord", discord); } catch (e2) {}
       try {
-        await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams({ action: "score", game: id, name: name, score: String(s) }) });
+        await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams({ action: "score", game: id, name: name, score: String(s), discord: discord }) });
         await new Promise((r) => setTimeout(r, 900));
       } catch (e2) {}
       loadBoard(id);
