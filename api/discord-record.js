@@ -74,6 +74,20 @@ module.exports = async (req, res) => {
       const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
       return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
     }
+    if (body.tease) {                                                   // a save that did NOT beat the record: playful nudge
+      console.log("tease for game: " + String(body.game).slice(0, 20));
+      const game = GAMES[body.game], name = safeName(body.name), champ = safeName(body.prev_name), score = Math.floor(Number(body.score)), top = Math.floor(Number(body.prev_score));
+      if (!game || !name || !champ || !(score > 0) || !(top >= score) || name.toLowerCase() === champ.toLowerCase()) return send(400, { ok: false, error: "bad tease" });
+      if (isProfane(name)) return send(200, { ok: true, skipped: "name" });
+      const userId = await memberId(body.discord, auth);
+      const who = `**${md(name)}**${userId ? ` (<@${userId}>)` : ""}`, s = score.toLocaleString("en-CA"), t = top.toLocaleString("en-CA"), c = md(champ);
+      const ratio = score / top;
+      const content = ratio >= 0.95 ? `😬 SO close. ${who} put up **${s}** in ${game}, just ${(top - score).toLocaleString("en-CA")} short of ${c}'s ${t}. maybe next time 👀`
+        : ratio >= 0.75 ? `👀 ${who} took a swing at ${game} with **${s}**. ${c}'s ${t} is still standing... for now`
+        : `💀 ${who} tried ${game}: **${s}**. ${c}'s ${t} didn't even flinch. not even close, try again 😭`;
+      const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content: content + "\n<https://www.winterwonderlan.com/games>", allowed_mentions: { parse: [], users: userId ? [userId] : [] } }) });
+      return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
+    }
     console.log("record request for game: " + String(body.game).slice(0, 20));
     const game = GAMES[body.game], name = safeName(body.name), prev = safeName(body.prev_name), score = Math.floor(Number(body.score)), prevScore = Math.floor(Number(body.prev_score));
     const first = !prev && !(prevScore > 0);                              // the game's first saved score
