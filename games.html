@@ -253,7 +253,6 @@
     #gameDlg.big { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; overflow:hidden; }
     #gameDlg.big .gwrap { position:fixed; left:50%; top:calc(50% + 26px); width:min(100dvh - 76px, (100vw - 12px) * 1.7778); margin:0; transform:translate(-50%,-50%) rotate(90deg); z-index:5; }
     #gameDlg.big #lb, #gameDlg.big #gHint, #gameDlg.big .rot { display:none; }
-    #gameDlg.big #saveBox { position:absolute; left:50%; top:50%; width:min(92%, 460px); margin:0; transform:translate(-50%,-50%); }
   }
   /* phone held sideways: give the game the whole height */
   @media (max-height:520px) and (orientation:landscape) {
@@ -1366,7 +1365,7 @@
       if (!cur) return;
       if (state === "over" && performance.now() - deadAt < 700) return;
       if (!saveBox.hidden) return;
-      cur.reset(); state = "play"; scoreForm.hidden = true; saveBox.hidden = true;
+      cur.reset(); state = "play"; scoreForm.hidden = true; saveBox.hidden = true; dlg.classList.add("big");
     }
     function end(s) {
       finalScore = Math.max(0, Math.floor(s)); state = "over"; deadAt = performance.now();
@@ -1400,6 +1399,7 @@
     function open() { viewKnown = false; dlg.showModal(); toMenu(); viewKnown = true; last = performance.now(); raf = requestAnimationFrame(loop); }
     dlg.addEventListener("cancel", (e) => e.preventDefault());            // Esc must not close the only thing on the page
     addEventListener("resize", () => { if (dlg.open && cur) fit(); });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (dlg.open && cur) fit(); }).observe(cv);   // sideways/upright switch resizes the canvas without a window resize
 
     // ---- controls ----
     cv.addEventListener("pointerdown", (e) => { e.preventDefault(); if (!cur) return; const [x, y] = toLocal(e); if (state !== "play") start(); else cur.press(x, y, e); });
@@ -1487,12 +1487,12 @@
       if (finalScore > 0 && boardOk && Date.now() >= LOCKED_AT) {
         sbTitle.textContent = "Score " + finalScore + " - boards are locked";
         sbSub.textContent = "Final standings are in #winter-arcade. Keep playing for fun!"; sbSkip.textContent = "Play again";
-        scoreForm.hidden = true; saveBox.hidden = false; return;
+        scoreForm.hidden = true; saveBox.hidden = false; dlg.classList.remove("big"); return;
       }
       if (finalScore > 0 && boardOk) {
         sbTitle.textContent = "Score " + finalScore + (finalScore >= best[cur.id] ? " - new best!" : "");
         sbSub.textContent = "Hold the top score in a game for 2 raffle tickets. Add your Discord so we can tag you."; sbSkip.textContent = "Skip and play again";
-        scoreForm.hidden = false; saveBox.hidden = false; setTimeout(() => pname.focus(), 450);
+        scoreForm.hidden = false; saveBox.hidden = false; dlg.classList.remove("big"); setTimeout(() => pname.focus(), 450);   // upright again so the name form is typeable
       }
     }
     sbSkip.addEventListener("click", () => { saveBox.hidden = true; scoreForm.hidden = true; start(); });
