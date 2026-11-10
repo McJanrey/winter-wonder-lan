@@ -259,6 +259,21 @@ function pill(item) {
   PRIMARY.forEach(function (i) { document.getElementById("primary").appendChild(button(i)); });
   SOCIALS.forEach(function (i) { document.getElementById("socials").appendChild(pill(i)); });
 })();
+// Timed game drops come from /api/lineup so unrevealed names are not in this page. The static list above is the fallback.
+(function lineup() {
+  var ul = document.querySelector(".games");
+  function load() {
+    fetch("/api/lineup", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.games || !d.games.length) return;
+      ul.textContent = "";
+      d.games.forEach(function (g) { ul.appendChild(el("li", "", g)); });
+      if (d.hidden) ul.appendChild(el("li", "soon", d.hidden + " more revealed soon"));
+      else clearInterval(timer);
+    }).catch(function () {});
+  }
+  var timer = setInterval(load, 60000); // picks up a drop while the page is open
+  load();
+})();
 
 /* Aurora */
 (function () {
