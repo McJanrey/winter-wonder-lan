@@ -248,7 +248,13 @@
     #gameDlg .x, #waiverDlg .x { min-height:42px; padding:8px 14px; }
     #lb li { padding:8px 10px; }
   }
-  @media (max-width:600px) and (orientation:portrait) { .rot { display:block; } }
+  /* phone held upright: the dialog goes full screen and the game turns sideways to fill it (works with rotation lock on) */
+  @media (max-width:600px) and (orientation:portrait) {
+    #gameDlg.big { width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; overflow:hidden; }
+    #gameDlg.big .gwrap { position:fixed; left:50%; top:calc(50% + 26px); width:min(100dvh - 76px, (100vw - 12px) * 1.7778); margin:0; transform:translate(-50%,-50%) rotate(90deg); z-index:5; }
+    #gameDlg.big #lb, #gameDlg.big #gHint, #gameDlg.big .rot { display:none; }
+    #gameDlg.big #saveBox { position:absolute; left:50%; top:50%; width:min(92%, 460px); margin:0; transform:translate(-50%,-50%); }
+  }
   /* phone held sideways: give the game the whole height */
   @media (max-height:520px) and (orientation:landscape) {
     #gameDlg { width:calc(100vw - 16px); max-height:98vh; }
@@ -345,7 +351,13 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2), w = cv.clientWidth || 640;
       cv.width = Math.round(w * dpr); cv.height = Math.round(w * dpr * LH / LW); scale = cv.width / LW;
     }
-    const toLocal = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * LW, (e.clientY - r.top) / r.height * LH]; };
+    const upright = matchMedia("(max-width:600px) and (orientation:portrait)");
+    const sideways = () => dlg.classList.contains("big") && upright.matches;   // canvas is rotated 90deg clockwise on upright phones
+    const toLocal = (e) => {
+      const r = cv.getBoundingClientRect();
+      if (sideways()) return [(e.clientY - r.top) / r.height * LW, (r.right - e.clientX) / r.width * LH];
+      return [(e.clientX - r.left) / r.width * LW, (e.clientY - r.top) / r.height * LH];
+    };
 
     // ---------- shared helpers for the games ----------
     function burst(arr, x, y, c, n, up) {
@@ -1332,9 +1344,9 @@
     function setView(v) {
       const smooth = viewKnown && dlg.open && typeof Element.prototype.animate === "function";
       const h0 = smooth ? dlg.getBoundingClientRect().height : 0;
-      menu.hidden = v !== "menu"; area.hidden = v !== "game"; backBtn.hidden = v !== "game";
+      menu.hidden = v !== "menu"; area.hidden = v !== "game"; backBtn.hidden = v !== "game"; dlg.classList.toggle("big", v === "game");
       titleEl.textContent = v === "menu" ? "Winter Arcade" : cur.name; if (v === "game") hint.textContent = cur.hint;
-      if (!smooth) return;
+      if (!smooth || upright.matches) return;                              // a transform on the area would pin the sideways game to it, not the screen
       (v === "menu" ? menu : area).animate([{ opacity: 0, transform: "translateX(" + (v === "menu" ? -18 : 18) + "px) scale(.985)" }, { opacity: 1, transform: "none" }],
                                           { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
       const h1 = dlg.getBoundingClientRect().height;                      // glide the window to its new height instead of jumping
