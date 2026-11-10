@@ -562,7 +562,7 @@
         <div id="saveBox" hidden>
           <div id="sbTitle"></div>
           <div id="sbSub"></div>
-          <form id="scoreForm" hidden><input id="pname" maxlength="12" placeholder="Type your name here" autocomplete="nickname" required><button type="submit">Save score</button></form>
+          <form id="scoreForm" hidden><input id="pname" maxlength="32" placeholder="Your Discord username" autocomplete="nickname" required><button type="submit">Save score</button></form>
           <button type="button" id="sbSkip" class="sbBtn">Skip and play again</button>
         </div>
       </div>
@@ -2002,14 +2002,14 @@
     function onOver() {
       if (finalScore > 0 && boardOk) {
         sbTitle.textContent = "Score " + finalScore + (finalScore >= best[cur.id] ? " - new best!" : "");
-        sbSub.textContent = "Type your name to join the leaderboard"; sbSkip.textContent = "Skip and play again";
+        sbSub.textContent = "Save with your Discord username and stay in the server to be in the ticket giveaway"; sbSkip.textContent = "Skip and play again";
         scoreForm.hidden = false; saveBox.hidden = false; setTimeout(() => pname.focus(), 450);
       }
     }
     sbSkip.addEventListener("click", () => { saveBox.hidden = true; scoreForm.hidden = true; start(); });
     scoreForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = pname.value.replace(/[^\w .'\-]/g, "").trim().slice(0, 12), s = finalScore, id = cur ? cur.id : null;
+      const name = pname.value.replace(/[^\w .'\-]/g, "").trim().slice(0, 32), s = finalScore, id = cur ? cur.id : null;
       if (!name || s <= 0 || !boardOk || !id) return;
       scoreForm.hidden = true; mine = name; lbNote.textContent = "Saving..."; sbTitle.textContent = "Saving..."; sbSub.textContent = ""; sbSkip.textContent = "Play again";
       try { localStorage.setItem("wwl-snowcatch-name", name); } catch (e2) {}

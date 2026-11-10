@@ -40,6 +40,7 @@ h1 span { color:#7bb8ff; }
 .prize .amount { margin:0; font-weight:800; font-size:clamp(26px, 8vw, 34px); line-height:1.05; text-transform:uppercase; color:#ffd66b; }
 .prize .featuring { margin:10px 0 10px; font-weight:800; font-size:12px; letter-spacing:.24em; text-indent:.24em; text-transform:uppercase; color: var(--sky); }
 .games { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.games li.soon { background:none; border-style:dashed; color: var(--muted); font-weight:600; }
 .games li { padding:7px 14px; border-radius:999px; background: rgba(152,198,255,.14); border:1px solid rgba(152,198,255,.35); font-weight:700; font-size:14px; }
 
 .stack { display:flex; flex-direction:column; gap:12px; }
@@ -182,7 +183,8 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
     <p class="amount">$500 in prizing</p>
     <p class="featuring">Tournament lineup</p>
     <ul class="games">
-      <li>Revealed soon</li>
+      <li>Fortnite Duos</li>
+      <li class="soon">2 more revealed soon</li>
     </ul>
   </section>
 
@@ -206,7 +208,7 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
     <div class="pills" id="socials"></div>
   </section>
 </main>
-<nav class="foot" aria-label="More"><a href="/volunteer">Volunteer</a><a href="/vendors">Vendors</a><a href="/players">Player survey</a><a href="/privacy">Privacy</a></nav>
+<nav class="foot" aria-label="More"><a href="/volunteer">Volunteer</a><a href="/vendors">Vendors</a><a href="/privacy">Privacy</a></nav>
 <div class="standby-credit" style="text-align:center;margin:20px 0 28px;position:relative;z-index:1">
   <a href="https://standby-studio.vercel.app/?ref=winterwonderlan" style="display:inline-flex;align-items:center;gap:8px;min-height:32px;font:500 12px/1 system-ui,sans-serif;letter-spacing:.01em;color:#9ea6c9;text-decoration:none;border:0;background:none;box-shadow:none;padding:0;width:auto" onmouseover="this.style.color='#e2e1ee'" onmouseout="this.style.color='#9ea6c9'">
     <svg viewBox="0 0 20 16" width="15" height="12" aria-hidden="true" fill="#c0c1ff"><rect x="0" y="4" width="3" height="8" rx="1.5"/><rect x="4.25" y="0" width="3" height="16" rx="1.5"/><rect x="8.5" y="4" width="3" height="8" rx="1.5"/><rect x="12.75" y="0" width="3" height="16" rx="1.5"/><rect x="17" y="4" width="3" height="8" rx="1.5"/></svg>
@@ -217,7 +219,7 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
 <script>
 var EVENT = { date: "Saturday, December 5", time: "2 PM", place: "Nexus Esports Arena, 2000 Talbot Rd W" };
 var PRIMARY = [
-  { key: "SG", name: "Register on start.gg", sub: "Brackets, sign-ups and results", url: "", primary: true },
+  { key: "SG", name: "Register on start.gg", sub: "Brackets, sign-ups and results", url: "https://www.start.gg/wwl2026", primary: true },
   { key: "DC", name: "Join the Discord", sub: "Announcements, matchmaking and chat", url: "https://discord.gg/wrQWj7TkDy" },
   { key: "GM", name: "Play mini games", sub: "Six mini games with leaderboards", url: "/games" }
 ];

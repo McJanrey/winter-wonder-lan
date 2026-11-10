@@ -7,7 +7,7 @@ const CHANNEL = "1568435037211332668";
 const GAMES = { dash: "Snow Dash", catch: "Snow Catch", toss: "Snowball Toss", match: "Ornament Match", cocoa: "Cocoa Rush", stack: "Gift Stack" };
 
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
-const safeName = (v) => String(v || "").replace(/[^\w .'\-]/g, "").trim().slice(0, 12);
+const safeName = (v) => String(v || "").replace(/[^\w .'\-]/g, "").trim().slice(0, 32);
 const md = (v) => v.replace(/[_*~`|]/g, (c) => String.fromCharCode(92) + c);   // names only hold \w . ' - and space after safeName()
 
 // Same language filter as the game page. The page's copy can be skipped by posting to the sheet directly, this one cannot.
