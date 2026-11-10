@@ -48,9 +48,7 @@ async function memberId(raw, auth) {
     const r = await fetch(`${API}/guilds/${guild}/members/search?limit=10&query=${encodeURIComponent(u)}`, { headers: auth });
     if (r.status !== 200) return "";
     const list = await r.json();
-    const low = (v) => String(v || "").toLowerCase();                   // username first, then display name or server nickname ("Yoogee")
-    const all = (Array.isArray(list) ? list : []).filter((m) => m.user);
-    const hit = all.find((m) => low(m.user.username) === u) || all.find((m) => low(m.user.global_name) === u || low(m.nick) === u);
+    const hit = (Array.isArray(list) ? list : []).find((m) => m.user && String(m.user.username).toLowerCase() === u);
     return hit ? String(hit.user.id) : "";
   } catch (e) { return ""; }
 }
@@ -95,12 +93,11 @@ module.exports = async (req, res) => {
     const first = !prev && !(prevScore > 0);                              // the game's first saved score
     if (!game || !name || !(score > 0) || (!first && (!prev || !(score > prevScore) || !(prevScore > 0)))) return send(400, { ok: false, error: "bad record" });
     if (isProfane(name)) return send(200, { ok: true, skipped: "name" });
-    const self = !first && name.toLowerCase() === prev.toLowerCase();
-    const [userId, prevId] = await Promise.all([memberId(body.discord, auth), first || self ? "" : memberId(body.prev_discord, auth)]);   // ping only names found in the server
+    const beat = first ? "the first score on the board" : name.toLowerCase() === prev.toLowerCase() ?`beating their own ${prevScore.toLocaleString("en-CA")}` : `beating ${md(prev)}'s ${prevScore.toLocaleString("en-CA")}`;
+    const userId = await memberId(body.discord, auth);                    // ping them only if that exact username is in the server
     const tag = userId ? ` (<@${userId}>)` : "";
-    const beat = first ? "the first score on the board" : self ? `beating their own ${prevScore.toLocaleString("en-CA")}` : `beating ${md(prev)}${prevId && prevId !== userId ? ` (<@${prevId}>)` : ""}'s ${prevScore.toLocaleString("en-CA")}`;
     const content = `🏆 **${first ? "First" : "New"} Winter Arcade record!**\n**${md(name)}**${tag} scored **${score.toLocaleString("en-CA")}** in ${game}, ${beat}.\nThink you can beat it? <https://www.winterwonderlan.com/games>`;
-    const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [], users: [userId, prevId].filter(Boolean) } }) });
+    const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [], users: userId ? [userId] : [] } }) });
     return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
   } catch (e) {
     return send(502, { ok: false, error: "post failed" });
