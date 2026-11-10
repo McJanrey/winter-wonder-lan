@@ -68,6 +68,12 @@ module.exports = async (req, res) => {
       const u = me.status === 200 ? await me.json() : {}, c = ch.status === 200 ? await ch.json() : {};
       return send(200, { ok: true, bot: u.username || "", botStatus: me.status, channel: c.name || "", channelStatus: ch.status });
     }
+    if (body.recap) {                                                   // Friday recap, built by the sheet script; never pings anyone
+      console.log("weekly recap post");
+      const content = String(body.recap).slice(0, 1900);
+      const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+      return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
+    }
     console.log("record request for game: " + String(body.game).slice(0, 20));
     const game = GAMES[body.game], name = safeName(body.name), prev = safeName(body.prev_name), score = Math.floor(Number(body.score)), prevScore = Math.floor(Number(body.prev_score));
     const first = !prev && !(prevScore > 0);                              // the game's first saved score

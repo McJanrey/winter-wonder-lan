@@ -1428,7 +1428,13 @@
     }
     setInterval(() => { champIdx++; updateChamp(); }, 4500);
 
+    const LOCKED_AT = Date.parse("2026-12-05T14:00:00-05:00");             // boards lock when doors open; the sheet refuses scores after this too
     function onOver() {
+      if (finalScore > 0 && boardOk && Date.now() >= LOCKED_AT) {
+        sbTitle.textContent = "Score " + finalScore + " - boards are locked";
+        sbSub.textContent = "Final standings are in #winter-arcade. Keep playing for fun!"; sbSkip.textContent = "Play again";
+        scoreForm.hidden = true; saveBox.hidden = false; return;
+      }
       if (finalScore > 0 && boardOk) {
         sbTitle.textContent = "Score " + finalScore + (finalScore >= best[cur.id] ? " - new best!" : "");
         sbSub.textContent = "Hold the top score in a game for 2 raffle tickets. Add your Discord so we can tag you."; sbSkip.textContent = "Skip and play again";
