@@ -56,10 +56,11 @@ module.exports = async (req, res) => {
     }
     console.log("record request for game: " + String(body.game).slice(0, 20));
     const game = GAMES[body.game], name = safeName(body.name), prev = safeName(body.prev_name), score = Math.floor(Number(body.score)), prevScore = Math.floor(Number(body.prev_score));
-    if (!game || !name || !prev || !(score > prevScore) || !(prevScore > 0)) return send(400, { ok: false, error: "bad record" });
+    const first = !prev && !(prevScore > 0);                              // the game's first saved score
+    if (!game || !name || !(score > 0) || (!first && (!prev || !(score > prevScore) || !(prevScore > 0)))) return send(400, { ok: false, error: "bad record" });
     if (isProfane(name)) return send(200, { ok: true, skipped: "name" });
-    const beat = name.toLowerCase() === prev.toLowerCase() ? `beating their own ${prevScore.toLocaleString("en-CA")}` : `beating ${md(prev)}'s ${prevScore.toLocaleString("en-CA")}`;
-    const content = `🏆 **New Winter Arcade record!**\n**${md(name)}** scored **${score.toLocaleString("en-CA")}** in ${game}, ${beat}.\nThink you can beat it? <https://www.winterwonderlan.com/games>`;
+    const beat = first ? "the first score on the board" : name.toLowerCase() === prev.toLowerCase() ?`beating their own ${prevScore.toLocaleString("en-CA")}` : `beating ${md(prev)}'s ${prevScore.toLocaleString("en-CA")}`;
+    const content = `🏆 **${first ? "First" : "New"} Winter Arcade record!**\n**${md(name)}** scored **${score.toLocaleString("en-CA")}** in ${game}, ${beat}.\nThink you can beat it? <https://www.winterwonderlan.com/games>`;
     const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
     return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
   } catch (e) {
