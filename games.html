@@ -1445,9 +1445,26 @@
       if (rows) { if (cur && cur.id === id) renderBoard(id); } else if (cur && cur.id === id) lbNote.textContent = "Leaderboard offline. Your best this session: " + best[id];
       updateChamp(); menuChamps();
     }
-    async function loadAll() {                                               // show each board as it lands; one slow game must not blank the rest
-      await Promise.all(ORDER.map((id) => fetchBoard(id).then((rows) => { if (rows) { updateChamp(); menuChamps(); if (cur && cur.id === id) renderBoard(id); } })));
+    const shown = () => { updateChamp(); menuChamps(); if (cur) renderBoard(cur.id); };
+    async function fetchAll() {                                              // every board in one request (sheet script 2026-11-10g+)
+      for (let tries = 0; tries < 2; tries++) {
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+        try {
+          const r = await fetch(ENDPOINT + "?action=allscores&t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+          const d = await r.json();
+          if (d && d.boards) { boardOk = true; ORDER.forEach((id) => { boards[id] = d.boards[id] || []; }); try { localStorage.setItem("wwl-boards", JSON.stringify(d.boards)); } catch (e) {} return true; }
+          return false;                                                      // older script without allscores: use the per-game path
+        } catch (e) {} finally { clearTimeout(timer); }
+      }
+      return false;
     }
+    async function loadAll() {
+      if (typeof ENDPOINT === "undefined" || ENDPOINT.startsWith("PASTE_")) return;
+      if (await fetchAll()) { shown(); return; }
+      // fallback: show each board as it lands; one slow game must not blank the rest
+      await Promise.all(ORDER.map((id) => fetchBoard(id).then((rows) => { if (rows) shown(); })));
+    }
+    try { const saved = JSON.parse(localStorage.getItem("wwl-boards") || "null"); if (saved) ORDER.forEach((id) => { if (Array.isArray(saved[id])) boards[id] = saved[id]; }); } catch (e) {}   // last seen boards paint instantly, the fetch refreshes them
 
     // champion banner on the main page rotates through the games that have scores
     let champIdx = 0;
