@@ -101,30 +101,18 @@
   .play { width:auto; display:inline-block; margin-top:14px; padding:8px 18px; font-size:14px; font-weight:700; color:var(--ice); background:rgba(0,24,50,.55);
           border:1px solid rgba(152,198,255,.6); border-radius:999px; backdrop-filter:blur(3px); }
   .play:hover { background:var(--blue); color:var(--navy); }
-  #gameDlg { width:min(720px,calc(100vw - 20px)); max-height:96vh; padding:0; border:1px solid rgba(152,198,255,.4); border-radius:16px; background:var(--navy); color:var(--ice); overflow-y:auto; }
-  #gameDlg::backdrop { background:rgba(0,10,25,.75); backdrop-filter:blur(3px); }
-  #gameDlg .dhead { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid rgba(152,198,255,.3); }
-  #gameDlg .dhead strong { font-family:Puffberry,Montserrat,sans-serif; font-size:18px; color:var(--blue); }
-  #gameDlg .x { width:auto; padding:6px 12px; background:transparent; color:var(--ice); border:1px solid rgba(152,198,255,.4); font-weight:600; }
-  #gameDlg .gbody { padding:12px 14px 14px; text-align:center; }
-  .gwrap { position:relative; margin:0 auto; width:min(100%, 680px, calc((88vh - 190px) * 1.7778)); }
-  #gc { display:block; width:100%; aspect-ratio:16/9; border-radius:12px; touch-action:none; cursor:crosshair; background:#001e3c; }
-  #gameDlg .ghint { margin:10px 0 0; font-size:13px; color:var(--sky); }
-  #scoreForm { display:flex; gap:8px; margin:12px auto 0; max-width:520px; }
-  #scoreForm[hidden] { display:none; }
-  #scoreForm input { flex:1; min-width:0; padding:10px 12px; font:inherit; color:var(--navy); background:var(--ice); border:2px solid transparent; border-radius:10px; }
-  #scoreForm input:focus { outline:none; border-color:var(--blue); }
-  #scoreForm button { width:auto; padding:10px 16px; }
-  #lb { max-width:520px; margin:14px auto 0; text-align:left; }
-  #lb h3 { margin:0 0 6px; font-family:Puffberry,Montserrat,sans-serif; font-size:15px; color:var(--blue); }
-  #lb ol { list-style:none; margin:0; padding:0; counter-reset:r; }
-  #lb li { display:flex; justify-content:space-between; gap:12px; padding:6px 10px; border-radius:8px; font-size:14px; font-weight:600; counter-increment:r; }
-  #lb li::before { content:counter(r); width:22px; color:var(--sky); font-weight:800; }
-  #lb li span:nth-child(1) { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  #lb li:nth-child(odd) { background:rgba(233,233,233,.07); }
-  #lb li.me { background:rgba(87,165,252,.3); }
-  #lb li:nth-child(1) span:nth-child(2) { color:#ffd66b; }
-  #lb .note { font-size:13px; color:var(--sky); padding:6px 10px; }
+
+
+
+
+
+
+
+
+
+
+
+
   .playside { position:fixed; right:0; top:50%; transform:translateY(-50%); z-index:5; width:auto; display:flex; flex-direction:column; align-items:center; gap:4px;
               padding:14px 12px 12px 14px; border-radius:18px 0 0 18px; background:var(--blue); color:var(--navy); font-weight:800; font-size:13px; letter-spacing:.5px;
               box-shadow:-6px 4px 24px rgba(0,0,0,.4); animation:sidePulse 2.8s ease-in-out infinite; cursor:pointer; }
@@ -147,25 +135,15 @@
   .champ[hidden] { display:none; }
   .champ:hover { background:rgba(255,214,107,.18); }
   .champ span { color:var(--ice); font-weight:600; }
-  #saveBox { position:absolute; left:6%; right:6%; bottom:6%; padding:14px 14px 12px; text-align:center; background:rgba(0,16,38,.94); border:1px solid rgba(255,214,107,.6); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.5); animation:wPop .35s cubic-bezier(.2,.9,.25,1.15) both; }
-  #saveBox[hidden] { display:none; }
-  #sbTitle { font-weight:800; font-size:18px; color:#ffd66b; }
-  #sbSub { font-size:13px; color:var(--sky); margin-top:2px; min-height:1.2em; }
-  #saveBox #scoreForm { margin:10px auto 0; max-width:none; }
-  #saveBox #scoreForm input { font-size:16px; font-weight:700; }
-  .sbBtn { width:auto; margin-top:10px; padding:8px 16px; font-size:13px; background:transparent; color:var(--ice); border:1px solid rgba(152,198,255,.5); }
-  .sbBtn:hover { background:var(--blue); color:var(--navy); }
-  #gameDlg .hbtns { display:flex; gap:8px; }
-  #gBack[hidden], #gMenu[hidden], #gArea[hidden] { display:none; }
-  #gMenu { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:2px; }
-  @media (max-width:560px) { #gMenu { grid-template-columns:1fr; } }
-  .gcard { display:flex; flex-direction:column; align-items:flex-start; gap:5px; width:100%; padding:16px; text-align:left; font:inherit; color:var(--ice);
-           background:rgba(233,233,233,.07); border:1px solid rgba(152,198,255,.35); border-radius:14px; cursor:pointer; transition:transform .15s ease, background .15s ease, border-color .15s ease; }
-  .gcard:hover, .gcard:focus-visible { transform:translateY(-3px); background:rgba(87,165,252,.2); border-color:var(--blue); outline:none; }
-  .gcard svg { margin-bottom:4px; }
-  .gcard .gname { font-family:Puffberry,Montserrat,sans-serif; font-weight:800; font-size:18px; color:#fff; }
-  .gcard .gdesc { font-size:13px; line-height:1.45; color:var(--sky); font-weight:500; }
-  .gcard .gchamp { margin-top:4px; font-size:12px; font-weight:700; color:#ffd66b; }
+
+
+
+
+
+
+
+
+
   /* ---- "You are not Slick" pop-up ---- */
   #slick { position:fixed; inset:0; margin:0; padding:0; border:0; width:100%; height:100%; max-width:none; max-height:none; background:rgba(0,8,22,.82); color:#fff;
            display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer; animation:slIn .2s ease both; font-family:Montserrat,system-ui,sans-serif; }
@@ -185,8 +163,7 @@
   html { -webkit-text-size-adjust:100%; }
   button, a, label, select { -webkit-tap-highlight-color:rgba(87,165,252,.25); }
   main { padding-left:max(16px, env(safe-area-inset-left)); padding-right:max(16px, env(safe-area-inset-right)); }
-  .rot { display:none; text-align:center; font-size:13px; color:var(--sky); margin:6px 0 0; }
-  @supports (height:1dvh) { #gameDlg { max-height:96dvh; } #waiverDlg { max-height:92dvh; } }
+  @supports (height:1dvh) { #waiverDlg { max-height:92dvh; } }
   @media (max-width:600px) {
     main { padding-top:26px; padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     h1 { font-size:26px; }
@@ -211,43 +188,24 @@
     .social { padding:18px 14px; }
     .social a { min-height:46px; display:inline-flex; align-items:center; padding:10px 20px; margin:5px 4px; }
     .champ { flex-direction:column; gap:3px; text-align:center; border-radius:18px; padding:10px 16px; font-size:13px; }
-    fieldset, .social, #saveBox { -webkit-backdrop-filter:none; backdrop-filter:none; }     /* big blurs make scrolling janky on phones */
+    fieldset, .social{ -webkit-backdrop-filter:none; backdrop-filter:none; }     /* big blurs make scrolling janky on phones */
     fieldset, .social { background:rgba(0,24,50,.93); }
-    .playside { bottom:calc(14px + env(safe-area-inset-bottom)); right:max(12px, env(safe-area-inset-right)); padding:10px 16px 10px 12px; font-size:14px; }
-    #gameDlg, #waiverDlg { width:calc(100vw - 16px); border-radius:14px; }
-    #gameDlg .dhead, #waiverDlg .dhead { padding:10px 12px; }
-    #gameDlg .dhead strong, #waiverDlg .dhead strong { font-size:16px; }
-    #gameDlg .gbody { padding:10px 10px 12px; }
+    .playside { bottom:calc(14px + env(safe-area-inset-bottom)); right:max(12px, env(safe-area-inset-right)); padding:10px 16px 10px 12px; font-size:14px; } #waiverDlg { width:calc(100vw - 16px); border-radius:14px; } #waiverDlg .dhead { padding:10px 12px; } #waiverDlg .dhead strong { font-size:16px; }
+
     #waiverDlg .dbody { padding:4px 16px 8px; font-size:14.5px; }
-    #gMenu { gap:8px; }
-    .gcard { display:grid; grid-template-columns:44px 1fr; column-gap:12px; row-gap:1px; align-items:start; padding:11px 12px; }
-    .gcard svg { grid-row:1 / span 3; width:42px; height:42px; margin:0; }
-    .gcard .gname, .gcard .gdesc, .gcard .gchamp { grid-column:2; }
-    .gcard .gname { font-size:16px; } .gcard .gdesc { font-size:12px; line-height:1.4; } .gcard .gchamp { margin-top:3px; font-size:11.5px; }
-    #saveBox { left:3%; right:3%; bottom:4%; padding:10px 10px 10px; }
-    #sbTitle { font-size:16px; } #sbSub { font-size:12px; }
-    #scoreForm input { min-height:46px; }
-    .sbBtn { min-height:44px; }
-    #gameDlg .x, #waiverDlg .x { min-height:42px; padding:8px 14px; }
-    #lb li { padding:8px 10px; }
-  }
-  @media (max-width:600px) and (orientation:portrait) { .rot { display:block; } }
-  /* phone held sideways: give the game the whole height */
-  @media (max-height:520px) and (orientation:landscape) {
-    #gameDlg { width:calc(100vw - 16px); max-height:98vh; }
-    #gameDlg .dhead { padding:6px 12px; }
-    #gameDlg .gbody { padding:6px 10px 8px; }
-    .gwrap { width:min(100%, 680px, calc((100vh - 70px) * 1.7778)); }
-    #lb, #gHint, .rot { display:none; }
-    #saveBox { bottom:3%; padding:8px 10px; }
-    #sbSub { display:none; }
+
+
+
+
+ #waiverDlg .x { min-height:42px; padding:8px 14px; }
+
   }
   @media (max-width:600px) { .checks.compact { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .checks.compact label { flex:none; width:auto; min-width:0; font-size:14px; padding:8px 10px; min-height:46px; } }
   @keyframes ferrIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
   @keyframes msgIn { from { opacity:0; transform:translateY(10px) scale(.97); } 60% { opacity:1; } to { opacity:1; transform:none; } }
   #msg.ok, #msg.err { animation:msgIn .45s cubic-bezier(.2,.9,.25,1.15) both; }
   #prizeMore:not([hidden]) { animation:ferrIn .35s ease both; }
-  #gameDlg.closing::backdrop { animation:wFadeOut .38s ease both !important; }
+
   .social .sl { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; }
   .social .sl a { margin:0; }
   .social .more { display:flex; justify-content:center; flex-wrap:wrap; gap:2px 22px; margin-top:12px; font-size:13px; }
@@ -491,7 +449,6 @@
 </div>
   </div>
 </main>
-
 
 <dialog id="waiverDlg" aria-labelledby="wTitle">
   <div class="dhead"><strong id="wTitle">Volunteer Waiver and Code of Conduct</strong><button type="button" class="x" id="wClose">Close</button></div>
@@ -1064,15 +1021,13 @@
     }
     const check = (el) => { if (el && el.value && isProfane(el.value)) { caught(el); return true; } return false; };
 
-    const form = document.getElementById("f"), pname = document.getElementById("pname");
-    const watched = () => [...form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea'), pname].filter(Boolean);
+    const form = document.getElementById("f");
+    const watched = () => [...form.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea')];
     for (const el of watched()) {
       let t; el.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => check(el), 300); });
       el.addEventListener("blur", () => check(el));
     }
-    form.addEventListener("submit", (e) => { const bad = watched().find((el) => el !== pname && el.value && isProfane(el.value)); if (bad) { e.preventDefault(); e.stopImmediatePropagation(); caught(bad); } }, true);   // capture: normal handlers never run
-    const sf = document.getElementById("scoreForm");
-    if (sf && pname) sf.addEventListener("submit", (e) => { if (isProfane(pname.value)) { e.preventDefault(); e.stopImmediatePropagation(); caught(pname); } }, true);
+    form.addEventListener("submit", (e) => { const bad = watched().find((el) => el.value && isProfane(el.value)); if (bad) { e.preventDefault(); e.stopImmediatePropagation(); caught(bad); } }, true);   // capture: normal handlers never run
   })();
 </script>
 <script>
