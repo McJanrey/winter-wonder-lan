@@ -10,9 +10,8 @@ const GAMES = (() => {
   }
 })();
 
-const HOLD = /smash/i;                                             // MJ 2026-11-10: hide Smash for now; it counts as "more revealed soon". Delete to bring it back
 const lineup = (now) => {
-  const out = GAMES.filter((g) => Date.parse(g.at) <= now && !HOLD.test(g.name)).map((g) => g.name);
+  const out = GAMES.filter((g) => Date.parse(g.at) <= now).map((g) => g.name);
   const next = GAMES.find((g) => Date.parse(g.at) > now);
   return { games: out, hidden: GAMES.length - out.length, next: next ? next.at : null };
 };
