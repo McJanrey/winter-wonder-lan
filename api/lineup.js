@@ -10,9 +10,10 @@ const GAMES = (() => {
   }
 })();
 
-const HOLD = /smash/i;                                             // MJ 2026-11-10: hide Smash for now; it counts as "more revealed soon". Delete to bring it back
+// Official names as posted (MJ 2026-11-11). shortcut: overrides the env name, update WWL_LINEUP in Vercel and drop this when convenient
+const RENAME = { "Smash Ultimate: Sub-Zero Singles": "Super Smash Bros: Ultimate Snowdown" };
 const lineup = (now) => {
-  const out = GAMES.filter((g) => Date.parse(g.at) <= now && !HOLD.test(g.name)).map((g) => g.name);
+  const out = GAMES.filter((g) => Date.parse(g.at) <= now).map((g) => RENAME[g.name] || g.name);
   const next = GAMES.find((g) => Date.parse(g.at) > now);
   return { games: out, hidden: GAMES.length - out.length, next: next ? next.at : null };
 };

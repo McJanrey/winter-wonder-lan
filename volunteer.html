@@ -374,7 +374,7 @@
 </header>
 <main>
 
-  <div class="intro about"><b>What is Winter Wonder-LAN?</b> A one-day winter LAN party at the St. Clair College Esports Nexus Arena, open to the public and all ages. Tournaments, holiday crafts and treats, and a livestream, all in one afternoon (doors 2 PM, wraps about 10 PM). General admission is $5, and tournaments cost $5 to join. Volunteers are the people who make it run.</div>
+  <div class="intro about"><b>What is Winter Wonder-LAN?</b> A one-day winter LAN party at the St. Clair College Esports Nexus Arena, open to the public and all ages. Tournaments, holiday crafts and treats, and a livestream, all in one afternoon (doors 2 PM, wraps about 10 PM). There is a flat $5 venue fee, and tournament entry prices vary by game. Volunteers are the people who make it run.</div>
 
   <form id="f" novalidate>
     <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -396,7 +396,6 @@
         <div><label for="dob">Date of birth *</label><input id="dob" name="date_of_birth" type="date" required min="1920-01-01"></div>
         <div><label for="aff">You are a *</label><select id="aff" name="affiliation" required><option value="">Select</option><option>St. Clair student</option><option>St. Clair staff</option><option>Alumni</option><option>Community member</option></select></div>
       </div>
-      <label for="sid">St. Clair student ID (if applicable)</label><input id="sid" name="student_id" type="text">
       <div class="hint">Under 18? A parent or guardian must complete the waiver below.</div>
     </fieldset>
 
@@ -1175,7 +1174,6 @@
         if (d > now) return "Date of birth cannot be in the future.";
         if (d.getFullYear() < 1920 || now.getFullYear() - d.getFullYear() < 5) return "Enter your real date of birth.";
         return ""; } },
-      student_id: { check: (v) => v && !/^[A-Za-z0-9-]{5,12}$/.test(v) ? "Student ID is 5 to 12 letters or numbers, like 0123456." : "" },
       signature: { clean: NAME_BAD, check: sigCheck },
       business_name: { check: (v) => v && (v.length < 2 || !/[A-Za-z0-9]/.test(v)) ? "Enter your business or group name." : "" },
       description: { check: (v) => v && v.length < 15 ? "Tell us a little more, at least a short sentence." : "" },

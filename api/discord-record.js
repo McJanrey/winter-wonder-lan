@@ -74,6 +74,7 @@ module.exports = async (req, res) => {
       const r = await fetch(`${API}/channels/${CHANNEL}/messages`, { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
       return r.ok ? send(200, { ok: true }) : send(502, { ok: false, error: "discord " + r.status });
     }
+    if (body.tease) return send(200, { ok: true, skipped: "teases off" });   // club asked 2026-11-11: only post broken records. Delete this line to bring teases back
     if (body.tease) {                                                   // a save that did NOT beat the record: playful nudge
       console.log("tease for game: " + String(body.game).slice(0, 20));
       const game = GAMES[body.game], name = safeName(body.name), champ = safeName(body.prev_name), score = Math.floor(Number(body.score)), top = Math.floor(Number(body.prev_score));
