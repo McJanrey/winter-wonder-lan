@@ -113,6 +113,9 @@
   #gameDlg::backdrop { background:rgba(0,10,25,.75); backdrop-filter:blur(3px); }
   #gameDlg .dhead { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid rgba(152,198,255,.3); }
   #gameDlg .dhead strong { font-family:Puffberry,Montserrat,sans-serif; font-size:18px; color:var(--blue); }
+  #gameDlg .dhead .raffle { display:block; font-family:Montserrat,system-ui,sans-serif; font-size:14px; font-weight:500; line-height:1.4; color:#e8f1ff; text-wrap:pretty; }
+  #gameDlg .dhead .raffle b { color:var(--blue); font-weight:700; }
+  #gameDlg .dhead .raffle a { color:var(--blue); text-decoration:underline; text-underline-offset:2px; }
   #gameDlg .x { width:auto; padding:6px 12px; background:transparent; color:var(--ice); border:1px solid rgba(152,198,255,.4); font-weight:600; }
   #gameDlg .gbody { padding:12px 14px 14px; text-align:center; }
   .gwrap { position:relative; margin:0 auto; width:min(100%, 680px, calc((88vh - 190px) * 1.7778)); }
@@ -380,7 +383,7 @@
     </div>
   </header>
   <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Winter Arcade: mini games for Winter Wonder-LAN 2026</h1>
-  <div class="dhead"><strong id="gTitle">Winter Arcade</strong><div class="hbtns"><button type="button" class="x" id="gBack" hidden>Menu</button></div></div>
+  <div class="dhead"><strong id="gTitle"><span class="raffle">Want raffle tickets? Save your score with your <b>Discord username as your name</b> and <a href="https://discord.gg/wrQWj7TkDy" target="_blank" rel="noopener">join our Discord server</a>.</span></strong><div class="hbtns"><button type="button" class="x" id="gBack" hidden>Menu</button></div></div>
   <div class="gbody">
     <div id="gMenu"></div>
     <div id="gArea" hidden>
@@ -1409,12 +1412,13 @@
     }
     menu.addEventListener("click", (e) => { const b = e.target.closest(".gcard"); if (b) openGame(b.dataset.game); });
 
+    const RAFFLE = titleEl.innerHTML;   // the raffle notice from the page, shown on the menu in place of a title
     let viewKnown = false;
     function setView(v) {
       const smooth = viewKnown && dlg.open && typeof Element.prototype.animate === "function";
       const h0 = smooth ? dlg.getBoundingClientRect().height : 0;
       menu.hidden = v !== "menu"; area.hidden = v !== "game"; backBtn.hidden = v !== "game"; dlg.classList.toggle("big", v === "game");
-      titleEl.textContent = v === "menu" ? "Winter Arcade" : cur.name; if (v === "game") hint.textContent = cur.hint;
+      if (v === "menu") titleEl.innerHTML = RAFFLE; else titleEl.textContent = cur.name; if (v === "game") hint.textContent = cur.hint;
       if (!smooth || upright.matches) return;                              // a transform on the area would pin the sideways game to it, not the screen
       (v === "menu" ? menu : area).animate([{ opacity: 0, transform: "translateX(" + (v === "menu" ? -18 : 18) + "px) scale(.985)" }, { opacity: 1, transform: "none" }],
                                           { duration: 300, easing: "cubic-bezier(.2,.8,.2,1)" });
