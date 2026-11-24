@@ -67,6 +67,7 @@
   .social a:hover { background:var(--blue); color:var(--navy); border-color:var(--blue); }
   #msg a { color:inherit; }
   #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+@supports (height:100lvh) { #scene, #snow { bottom:auto; height:100lvh; } }
   main { position:relative; z-index:1; }
   /* ---- winter scene ---- */
   #scene { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
@@ -287,7 +288,10 @@
 <meta name="twitter:description" content="Help pick the games for Winter Wonder-LAN. Takes about 2 minutes and it is anonymous. Sat Dec 5, 2026 at the St. Clair College Esports Nexus Arena in Windsor.">
 <meta name="twitter:image" content="https://www.winterwonderlan.com/og-survey.jpg">
 <!-- /share-tags -->
-<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script></head>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script><script>/* Phone browsers resize the page while the address bar slides in and out on scroll; redrawing the sky then made it flicker. Sky canvases use the full screen height (100lvh) and only rebuild when the width really changes. */
+function vh(){var s=document.getElementById("scene");return (s&&s.clientHeight)||innerHeight;}
+function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(innerWidth!==w){w=innerWidth;f();}});}</script>
+</head>
 <body>
 <a href="/" class="home-pill" style="position:fixed;top:14px;left:14px;z-index:1000;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(0,24,50,.82);border:1px solid rgba(152,198,255,.35);color:#e9e9e9;font:700 14px/1 Montserrat,system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)">&larr; Home</a>
 <div id="stinger" aria-hidden="true"><img alt=""><div class="st-title">Winter Wonder-<span>LAN</span></div></div>
@@ -493,7 +497,7 @@
     const stars = document.getElementById("stars"), lights = document.getElementById("lights");
     const COLORS = ["#ff6060", "#74db83", "#57a5fc", "#98c6ff", "#ffd66b"];
     function build() {
-      const W = innerWidth, H = Math.round(innerHeight * 0.62);
+      const W = innerWidth, H = Math.round(vh() * 0.62);
       stars.setAttribute("viewBox", "0 0 " + W + " " + H); stars.replaceChildren();
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const n = Math.round(Math.min(90, W / 14));
@@ -521,7 +525,7 @@
         g.appendChild(b); lights.appendChild(g);
       });
     }
-    build(); let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+    build(); let rt; onWidth(() => { clearTimeout(rt); rt = setTimeout(build, 150); });
   })();
 </script>
 <script>
@@ -559,7 +563,7 @@
 
     function size() {
       const d = Math.min(window.devicePixelRatio || 1, 2);
-      W = innerWidth; H = innerHeight;
+      W = innerWidth; H = vh();
       cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
       const n = Math.round(Math.min(160, Math.max(50, W * H / 12000)));
       while (flakes.length < n) flakes.push(make(true));
@@ -654,7 +658,7 @@
       ptr.x0 = ptr.x1; ptr.y0 = ptr.y1;
       requestAnimationFrame(frame);
     }
-    addEventListener("resize", size);
+    onWidth(size);
     size();
     requestAnimationFrame(frame);
   })();
@@ -791,12 +795,12 @@
     let AW, AH, MW, MH, dpr;
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      MW = innerWidth; MH = Math.round(innerHeight * 0.62);
+      MW = innerWidth; MH = Math.round(vh() * 0.62);
       mt.width = MW * dpr; mt.height = MH * dpr; mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       AW = Math.max(220, Math.round(MW / 3)); AH = Math.max(130, Math.round(MH / 3));     // lower res plus blur: smooth and cheap
       au.width = AW; au.height = AH;
     }
-    size(); addEventListener("resize", size);
+    size(); onWidth(size);
 
     // curtains: each is a ribbon whose height and position undulate; vertical shimmer makes rays
     const bands = [

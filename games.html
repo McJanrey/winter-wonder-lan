@@ -112,6 +112,7 @@
   #gameDlg { width:min(720px,calc(100vw - 20px)); max-height:96vh; padding:0; border:1px solid rgba(152,198,255,.4); border-radius:16px; background:var(--navy); color:var(--ice); overflow-y:auto; }
   #gameDlg::backdrop { background:rgba(0,10,25,.75); backdrop-filter:blur(3px); }
   #gameDlg .dhead { display:flex; justify-content:space-between; align-items:center; padding:12px 18px; border-bottom:1px solid rgba(152,198,255,.3); }
+  #gameDlg:focus { outline:none; }
   #gameDlg .dhead strong { font-family:Puffberry,Montserrat,sans-serif; font-size:18px; color:var(--blue); }
   #gameDlg .dhead .raffle { display:block; font-family:Montserrat,system-ui,sans-serif; font-size:14px; font-weight:500; line-height:1.4; color:#e8f1ff; text-wrap:pretty; }
   #gameDlg .dhead .raffle b { color:var(--blue); font-weight:700; }
@@ -359,7 +360,7 @@
 <body>
 <form id="f" hidden></form>
 <button type="button" class="champ" id="champ" hidden></button>
-<dialog id="gameDlg" aria-labelledby="gTitle">
+<dialog id="gameDlg" aria-labelledby="gTitle" tabindex="-1">
   <header class="head">
     <div class="head-brand">
       <a href="/" class="logo-home" aria-label="Winter Wonder-LAN home"><img src="/globe.webp" alt="Winter Wonder-LAN snow globe logo" width="260" height="288"></a>
@@ -1470,7 +1471,7 @@
       if (cur) { ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.textBaseline = "alphabetic"; cur.update(dt, state); cur.draw(now / 1000, state); drawOverlay(); }
       raf = requestAnimationFrame(loop);
     }
-    function open() { viewKnown = false; dlg.showModal(); toMenu(); viewKnown = true; last = performance.now(); raf = requestAnimationFrame(loop); }
+    function open() { viewKnown = false; dlg.showModal(); dlg.focus({ preventScroll: true }); toMenu(); viewKnown = true; last = performance.now(); raf = requestAnimationFrame(loop); }
     dlg.addEventListener("cancel", (e) => e.preventDefault());            // Esc must not close the only thing on the page
     addEventListener("resize", () => { if (dlg.open && cur) fit(); });
     if (window.ResizeObserver) new ResizeObserver(() => { if (dlg.open && cur) fit(); }).observe(cv);   // sideways/upright switch resizes the canvas without a window resize
