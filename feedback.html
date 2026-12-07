@@ -44,7 +44,7 @@
   .pick label:has(input:focus-visible) { outline:2px solid #fff; outline-offset:2px; }
   .scale label { min-width:52px; justify-content:center; }
   .ends { display:flex; justify-content:space-between; max-width:300px; font-size:12px; color:var(--sky); margin-top:4px; }
-  .choice { flex:1 1 200px; display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border:1px solid rgba(152,198,255,.4); border-radius:12px; color:var(--ice); font-weight:700; text-decoration:none; text-align:center; }
+  .choice { flex:1 1 260px; display:flex; align-items:center; justify-content:center; min-height:56px; padding:12px 16px; border:1px solid rgba(152,198,255,.4); border-radius:12px; color:var(--ice); font-weight:700; text-decoration:none; text-align:center; }
   .choice:hover, .choice:focus-visible { background:var(--blue); color:var(--navy); border-color:var(--blue); outline:none; }
   button { width:100%; min-height:54px; padding:14px; font:inherit; font-weight:800; font-size:17px; color:var(--navy); background:var(--blue); border:0; border-radius:12px; cursor:pointer; }
   button:hover { background:var(--sky); }
@@ -75,10 +75,12 @@
     <h1 id="title">How was Winter Wonder-LAN?</h1>
     <p class="sub" id="lede">About 2 minutes. Anonymous unless you leave your email.</p>
 
-    <!-- /feedback with no role: public choices only. Vendor and volunteer links are shared with them directly. -->
+    <!-- /feedback role chooser -->
     <div id="chooser" class="pick roles" hidden>
       <a class="choice" href="/feedback/players">I played</a>
       <a class="choice" href="/feedback/attendees">I came as a general attendee</a>
+      <a class="choice" href="/feedback/vendors">I was a vendor</a>
+      <a class="choice" href="/feedback/volunteers">I volunteered or staffed</a>
     </div>
 
     <form id="f" novalidate>
