@@ -73,7 +73,7 @@
 
   <div id="open" hidden>
     <h1 id="title">How was Winter Wonder-LAN?</h1>
-    <p class="sub" id="lede">About 2 minutes. Anonymous unless you leave your email.</p>
+    <p class="sub" id="lede">About 2 minutes. Anonymous unless you leave your email or username.</p>
 
     <!-- /feedback role chooser -->
     <div id="chooser" class="pick roles" hidden>
@@ -134,7 +134,7 @@
 
       <fieldset data-for="Staff or volunteer" hidden>
         <legend>Your shift</legend>
-        <label class="q"><span>Discord username <small>The one in the WWL Discord server</small></span><input type="text" name="discord_user" required maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></label>
+        <label class="q"><span>Discord username <small>(optional, only if you want us to follow up)</small></span><input type="text" name="discord_user" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname"></label>
         <div class="q"><span>Did you know what your job was?</span>
           <div class="pick">
             <label><input type="radio" name="clear_job" value="Yes, clearly">Yes, clearly</label>
@@ -187,13 +187,12 @@
     q.insertAdjacentHTML("beforeend", '<div class="ends"><span>1 poor</span><span>5 great</span></div>');
   });
 
-  // Each group has its own link (/feedback/players, /attendees, /vendors, /volunteers), so nobody picks a role they were not.
-  // Vendors and volunteers give the email they signed up with; the sheet flags answers that match no signup.
+  // Each group has its own link (/feedback/players, /attendees, /vendors, /volunteers).
   const ROLES = {
     players:    { role: "Player",             title: "How was playing at Winter Wonder-LAN?" },
     attendees:  { role: "General attendee",   title: "How was Winter Wonder-LAN?" },
-    vendors:    { role: "Vendor",             title: "How was vending at Winter Wonder-LAN?", signup: true },
-    volunteers: { role: "Staff or volunteer", title: "How was your shift at Winter Wonder-LAN?", signup: true },
+    vendors:    { role: "Vendor",             title: "How was vending at Winter Wonder-LAN?" },
+    volunteers: { role: "Staff or volunteer", title: "How was your shift at Winter Wonder-LAN?" },
   };
   ROLES.staff = ROLES.volunteers;
   ROLES.spectators = ROLES.attendees;                                          // old link, still works
@@ -220,20 +219,12 @@
       btn.hidden = true;
       msg.className = "ok"; msg.textContent = "You already sent feedback from this device. Thanks.";
     }
-    if (cfg.signup) {
-      f.email.required = true;
-      document.getElementById("emailLabel").textContent = "Email you signed up with";
-      document.getElementById("lede").textContent = "About 2 minutes. We use your signup email only to confirm you worked the event.";
-    }
   }
 
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     msg.className = ""; msg.textContent = "";
     if (!cfg) return;
-    if (cfg.signup && !f.email.value.trim()) { msg.className = "err"; msg.textContent = "Enter the email you signed up with."; f.email.focus(); return; }
-    const discord = f.discord_user;
-    if (discord && !discord.disabled && !discord.value.trim().replace(/^@/, "")) { msg.className = "err"; msg.textContent = "Enter your Discord username."; discord.focus(); return; }
     if (f.email.value && !f.email.checkValidity()) { msg.className = "err"; msg.textContent = "Check the email address."; f.email.focus(); return; }
     btn.disabled = true; btn.textContent = "Sending";
     try {
