@@ -20,7 +20,7 @@
 <style>
   :root { --navy:#001e3c; --ice:#e9e9e9; --blue:#57a5fc; --sky:#98c6ff; --green:#74db83; }
   * { box-sizing:border-box; }
-  [hidden] { display:none !important; }   /* .pick/.choice set display, which would otherwise beat the hidden attribute */
+  [hidden] { display:none !important; }
   html { background:var(--navy); -webkit-text-size-adjust:100%; }
   body { margin:0; color:var(--ice); font:16px/1.5 Montserrat,system-ui,-apple-system,Segoe UI,sans-serif; background:var(--navy); min-height:100vh; }
   main { max-width:680px; margin:0 auto; padding:32px 16px 72px; }
@@ -65,7 +65,6 @@
 <main>
   <a class="back" href="/">Back to event home</a>
 
-  <!-- Shown until the event day. The sheet also refuses answers before then. -->
   <div id="closed" class="closed">
     <h1>Feedback opens on event day</h1>
     <p class="sub" style="margin:8px 0 0">Come back on Saturday, December 5 to tell us how Winter Wonder-LAN went. <a href="/">See the event details</a></p>
@@ -75,7 +74,6 @@
     <h1 id="title">How was Winter Wonder-LAN?</h1>
     <p class="sub" id="lede">About 2 minutes. Completely anonymous.</p>
 
-    <!-- /feedback role chooser -->
     <div id="chooser" class="pick roles" hidden>
       <a class="choice" href="/feedback/players">I played</a>
       <a class="choice" href="/feedback/attendees">I came as a general attendee</a>
@@ -91,6 +89,18 @@
 
       <fieldset id="common" hidden>
         <legend>The event</legend>
+        <div class="q"><span>How did you find out about WWL? <small>(pick all that apply)</small></span>
+          <div class="pick">
+            <label><input type="checkbox" name="heard" value="From a friend">From a friend</label>
+            <label><input type="checkbox" name="heard" value="Discord">Discord</label>
+            <label><input type="checkbox" name="heard" value="Instagram">Instagram</label>
+            <label><input type="checkbox" name="heard" value="TikTok">TikTok</label>
+            <label><input type="checkbox" name="heard" value="Twitter / X">Twitter / X</label>
+            <label><input type="checkbox" name="heard" value="Twitch stream">Twitch stream</label>
+            <label><input type="checkbox" name="heard" value="Campus posters">Campus posters</label>
+            <label><input type="checkbox" name="heard" value="Other">Other</label>
+          </div>
+        </div>
         <div class="q" data-scale="overall"><span>How would you rate the event overall?</span></div>
         <div class="q" data-scale="organization"><span>How would you rate the organization? <small>Schedule, check-in, things starting on time</small></span></div>
         <label class="q"><span>What was your favourite part?</span><textarea name="favourite" maxlength="1000"></textarea></label>
@@ -163,7 +173,6 @@
   </div>
 </main>
 <script>
-  // Opens at midnight on event day in Windsor (EST, UTC-5). ?preview lets organizers check the form early; those rows are marked as tests.
   const OPENS = Date.parse("2026-12-05T00:00:00-05:00");
   const preview = new URLSearchParams(location.search).has("preview");
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwBDKjbbRjCsB9IGlVIW-4NOYXyB_mv-OVi-7yKKJOVH-yi-mmeKi_N5JQEFshWmVJBQg/exec";
@@ -176,7 +185,6 @@
   const f = document.getElementById("f"), msg = document.getElementById("msg"), btn = document.getElementById("btn");
   if (preview) f.preview.value = "Yes";
 
-  // 1 to 5 scales, built once so every question looks the same.
   document.querySelectorAll("[data-scale]").forEach((q) => {
     const name = q.dataset.scale, box = document.createElement("div");
     box.className = "pick scale";
@@ -185,7 +193,6 @@
     q.insertAdjacentHTML("beforeend", '<div class="ends"><span>1 poor</span><span>5 great</span></div>');
   });
 
-  // Each group has its own link (/feedback/players, /attendees, /vendors, /volunteers).
   const ROLES = {
     players:    { role: "Player",             title: "How was playing at Winter Wonder-LAN?" },
     attendees:  { role: "General attendee",   title: "How was Winter Wonder-LAN?" },
@@ -193,7 +200,7 @@
     volunteers: { role: "Staff or volunteer", title: "How was your shift at Winter Wonder-LAN?" },
   };
   ROLES.staff = ROLES.volunteers;
-  ROLES.spectators = ROLES.attendees;                                          // old link, still works
+  ROLES.spectators = ROLES.attendees;
   const slug = location.pathname.replace(/\/+$/, "").split("/").pop().replace(/\.html$/, "").toLowerCase();
   const cfg = ROLES[slug];
 
@@ -209,10 +216,10 @@
     f.querySelectorAll("fieldset[data-for]").forEach((fs) => {
       const on = fs.dataset.for === cfg.role;
       fs.hidden = !on;
-      fs.querySelectorAll("input,textarea").forEach((el) => (el.disabled = !on));   // other groups' questions are never sent
+      fs.querySelectorAll("input,textarea").forEach((el) => (el.disabled = !on));
     });
     let sent = null; try { sent = localStorage.getItem("wwl_feedback_" + slug); } catch (_) {}
-    if (sent && !preview) {                                                         // soft stop on repeat answers from the same phone
+    if (sent && !preview) {
       f.querySelectorAll("fieldset").forEach((fs) => (fs.hidden = true));
       btn.hidden = true;
       msg.className = "ok"; msg.textContent = "You already sent feedback from this device. Thanks.";
@@ -225,7 +232,7 @@
     if (!cfg) return;
     btn.disabled = true; btn.textContent = "Sending";
     try {
-      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(f)) });   // no-cors: the row is written, the reply is opaque
+      await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(f)) });
       f.querySelectorAll("fieldset").forEach((fs) => (fs.hidden = true));
       try { localStorage.setItem("wwl_feedback_" + slug, "1"); } catch (_) {}
       btn.hidden = true;
