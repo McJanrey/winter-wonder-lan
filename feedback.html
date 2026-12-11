@@ -244,6 +244,12 @@
     }
   });
 </script>
+<script>
+// Feedback closes Fri Dec 11 2026, 3:00 PM ET (20:00 UTC)
+if (Date.now() >= Date.UTC(2026, 11, 11, 20, 0, 0)) {
+  document.querySelector("main").innerHTML = '<a class="back" href="/">Back to event home</a><h1>Feedback is closed</h1><p class="sub">Thanks to everyone who shared feedback on Winter Wonder-LAN 2026. We read every response.</p>';
+}
+</script>
 <script src="/sky.js"></script>
 </body>
 </html>

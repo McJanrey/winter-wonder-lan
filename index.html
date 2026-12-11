@@ -160,6 +160,7 @@ footer { text-align:center; font-weight:600; font-size:12px; letter-spacing:.14e
 .foot a:hover { color:#fff; }
 @media (max-width: 1359px) { #scene .snowman { display:none; } }
 @media (prefers-reduced-motion: reduce) { .btn, .head-nav a, .soc-icon, .hero-btn { transition:none; } .btn:hover, .head-nav a:hover, .soc-icon:hover, .hero-btn:hover { transform:none; } .head-nav a.nav-signup, .hero-btn.signup { animation:none; } #aurora { animation:none; opacity:.75; } #scene .bulb, #scene .star { animation:none; } }
+.venue h2{margin:0 0 12px}.venue img{display:block;width:100%;height:auto;border-radius:12px}.venue-note{margin:8px 0 0;font-size:13px;opacity:.75}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script><script defer src="/_vercel/insights/script.js"></script><script>/* Phone browsers resize the page while the address bar slides in and out on scroll; redrawing the sky then made it flicker. Sky canvases use the full screen height (100lvh) and only rebuild when the width really changes. */
 function vh(){var s=document.getElementById("scene");return (s&&s.clientHeight)||innerHeight;}
@@ -225,6 +226,11 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
       <div class="cd" id="cd" role="timer" aria-live="off"><div class="cd-msg">See you next year</div></div>
     </section>
   </div>
+  <section class="card venue" aria-label="Venue layout">
+    <h2>Venue layout</h2>
+    <a href="/venue-layout.png" target="_blank" rel="noopener"><img src="/venue-layout.png" width="983" height="744" loading="lazy" decoding="async" alt="Winter Wonder-LAN 2026 floor map: check-in by the stairs, tournaments area, Santa's Workshop, finals stage, casters desk, vendors along the top wall, Riftbound tables and restrooms"></a>
+    <p class="venue-note">Tap the map to open it full size.</p>
+  </section>
 </main>
 
 <nav class="foot" aria-label="More"><a href="/feedback">Feedback</a><a href="/games">Games</a><a href="/volunteer">Volunteer</a><a href="/vendor">Vendors</a><a href="/privacy">Privacy</a></nav>
@@ -271,6 +277,7 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
     var d = now.getDate();
     if (m === 10) return true;
     if (m === 11 && d < 8) return true;
+    if (now.getTime() >= Date.UTC(2026, 11, 11, 20, 0, 0)) return true; // feedback closes Fri Dec 11, 3:00 PM ET
     return false;
   }
   function applyFeedbackVisibility() {
@@ -532,8 +539,4 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
     requestAnimationFrame(frame);
   })();
 </script>
-  <div class="venue-layout">
-    <h2>Venue Layout</h2>
-    <img src="venue%20layout.png" alt="Winter Wonder-LAN 2026 Venue Layout">
-  </div>
 </body></html>
