@@ -609,188 +609,17 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); closeWaiver(); });                // Esc
 </script>
 <script>
-  // Scene decor: twinkling stars and a string of lights across the top.
-  (function () {
-    const NS = "http://www.w3.org/2000/svg";
-    const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
-    const stars = document.getElementById("stars"), lights = document.getElementById("lights");
-    const COLORS = ["#ff6060", "#74db83", "#57a5fc", "#98c6ff", "#ffd66b"];
-    function build() {
-      const W = innerWidth, H = Math.round(vh() * 0.62);
-      stars.setAttribute("viewBox", "0 0 " + W + " " + H); stars.replaceChildren();
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const n = Math.round(Math.min(90, W / 14));
-      for (let i = 0; i < n; i++) {
-        const s = el("circle", { cx: rnd() * W, cy: 50 + rnd() * (H - 50), r: 0.6 + rnd() * 1.3, fill: "#e9e9e9", class: "star" });
-        s.style.animationDelay = (rnd() * 3.4).toFixed(2) + "s"; s.style.animationDuration = (2.4 + rnd() * 2.6).toFixed(2) + "s";
-        stars.appendChild(s);
-      }
-      lights.setAttribute("viewBox", "0 0 " + W + " 64"); lights.replaceChildren();
-      const seg = Math.max(90, Math.min(160, W / 8)), sag = 22;
-      let d = "M-10 4", bulbs = [], i = 0;
-      for (let x = -10; x < W + seg; x += seg) {
-        d += " Q" + (x + seg / 2) + " " + (4 + sag * 2) + " " + (x + seg) + " 4";
-        for (let k = 1; k <= 3; k++) {
-          const t = k / 4, y = (1 - t) * (1 - t) * 4 + 2 * t * (1 - t) * (4 + sag * 2) + t * t * 4;
-          bulbs.push([x + seg * t, y, COLORS[i++ % COLORS.length]]);
-        }
-      }
-      lights.appendChild(el("path", { d: d, fill: "none", stroke: "#06223f", "stroke-width": 2 }));
-      bulbs.forEach(([x, y, c], j) => {
-        const g = el("g", {});
-        g.appendChild(el("rect", { x: x - 2, y: y, width: 4, height: 5, fill: "#06223f" }));
-        const b = el("ellipse", { cx: x, cy: y + 10, rx: 4.2, ry: 6, fill: c, class: "bulb" });
-        b.style.animationDelay = ((j % 5) * 0.5).toFixed(1) + "s";
-        g.appendChild(b); lights.appendChild(g);
-      });
-    }
-    build(); let rt; onWidth(() => { clearTimeout(rt); rt = setTimeout(build, 150); });
-  })();
-</script>
-<script>
-  // Snowfall with real crystals and simple physics: drag toward wind + terminal fall speed,
-  // turbulence, flutter, and elastic bounces off the cursor.
-  (function () {
-    const cv = document.getElementById("snow"), ctx = cv.getContext("2d");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let W, H, flakes = [], t0 = performance.now(), last = t0;
-
-    // --- crystal sprites (6-fold symmetry, a few variants) ---
-    function crystal(v) {
-      const S = 96, c = document.createElement("canvas"); c.width = c.height = S;
-      const g = c.getContext("2d"); g.translate(S / 2, S / 2);
-      g.strokeStyle = "#fff"; g.fillStyle = "#fff"; g.lineCap = "round"; g.lineJoin = "round";
-      g.shadowColor = "rgba(152,198,255,.9)"; g.shadowBlur = 5;
-      const L = 38;
-      for (let i = 0; i < 6; i++) {
-        g.save(); g.rotate(i * Math.PI / 3);
-        g.lineWidth = v === 3 ? 3 : 4;
-        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L); g.stroke();
-        g.lineWidth = 3;
-        const br = v === 0 ? [[20, 13], [30, 9]] : v === 1 ? [[16, 16]] : v === 2 ? [[24, 11]] : [[12, 9], [24, 9]];
-        for (const [p, len] of br) {
-          g.beginPath(); g.moveTo(-len * 0.7, -p - len * 0.7); g.lineTo(0, -p); g.lineTo(len * 0.7, -p - len * 0.7); g.stroke();
-        }
-        if (v === 2) { g.beginPath(); g.moveTo(0, -L - 4); g.lineTo(5, -L + 4); g.lineTo(0, -L + 11); g.lineTo(-5, -L + 4); g.closePath(); g.fill(); }
-        if (v === 1) { g.beginPath(); g.arc(0, -L - 1, 4, 0, 6.2832); g.fill(); }
-        g.restore();
-      }
-      g.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.lineTo(Math.cos(a) * 9, Math.sin(a) * 9); } g.closePath(); g.fill();
-      return c;
-    }
-    const sprites = [0, 1, 2, 3].map(crystal);
-
-    function size() {
-      const d = Math.min(window.devicePixelRatio || 1, 2);
-      W = innerWidth; H = vh();
-      cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.round(Math.min(160, Math.max(50, W * H / 12000)));
-      while (flakes.length < n) flakes.push(make(true));
-      flakes.length = n;
-    }
-    function make(anywhere) {
-      const z = Math.random();                       // depth: 0 far, 1 near
-      const hs = 3.5 + z * z * 9 + z * 2;            // half size in px (far = small)
-      return { x: Math.random() * (W + 200) - 100, y: anywhere ? Math.random() * H : -20,
-               z: z, hs: hs,
-               vt: 38 + z * 70,                      // terminal fall speed px/s
-               tau: 0.45 + hs * 0.05,                // drag response time: bigger flakes respond slower
-               vx: 0, vy: 40,
-               ph: Math.random() * 6.28, ff: 1.2 + Math.random() * 1.6, fa: 6 + hs * 1.6,
-               rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 1.2,
-               s: sprites[(Math.random() * 4) | 0], a: 0.5 + z * 0.5 };
-    }
-
-    // --- cursor is a small solid ball sweeping a segment each frame ---
-    const ptr = { on: false, x0: 0, y0: 0, x1: 0, y1: 0 };
-    addEventListener("pointermove", (e) => {
-      if (!ptr.on) { ptr.x0 = e.clientX; ptr.y0 = e.clientY; }
-      ptr.x1 = e.clientX; ptr.y1 = e.clientY; ptr.on = true;
-    }, { passive: true });
-    const off = () => { ptr.on = false; };
-    document.addEventListener("mouseleave", off); addEventListener("blur", off);
-    const CURSOR_R = 5, REST = 0.62, VMAX = 1500;
-
-    function wind(s) {                               // px/s, positive = blowing right
-      if (reduce) return 12 + 8 * Math.sin(s * 0.4);
-      const intro = 420 * Math.exp(-s / 1.2);
-      const breeze = 18 + 16 * Math.sin(s * 0.45) + 12 * Math.sin(s * 1.3 + 1.7);
-      const gust = Math.max(0, Math.sin(s * 0.23 + 2)) ** 3 * 55;
-      return intro + breeze + gust;
-    }
-
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000) * (reduce ? 0.6 : 1); last = now;
-      const s = (now - t0) / 1000, w = wind(s);
-      const iv = reduce ? 0 : 380 * Math.exp(-s / 1.2);          // opening blast, downward component (45 degrees with the wind)
-      ctx.clearRect(0, 0, W, H);
-
-      // cursor motion this frame
-      let sx = ptr.x1 - ptr.x0, sy = ptr.y1 - ptr.y0;
-      const sl2 = sx * sx + sy * sy;
-      const mvx = Math.max(-VMAX, Math.min(VMAX, sx / dt)), mvy = Math.max(-VMAX, Math.min(VMAX, sy / dt));
-
-      for (const f of flakes) {
-        // air: wind field with turbulence that varies in space and time
-        const tx = w * (0.4 + 0.6 * f.z) + 14 * Math.sin(f.y * 0.012 + s * 0.9 + f.z * 6) + 10 * Math.sin(f.x * 0.008 - s * 0.6)
-                   + f.fa * Math.sin(f.ph);
-        const ty = f.vt + 7 * Math.sin(f.x * 0.01 + s * 0.7) + f.fa * 0.35 * Math.cos(f.ph * 2) + iv * (0.4 + 0.6 * f.z);
-        f.ph += dt * f.ff;
-        // drag: velocity relaxes toward the air velocity
-        const a = 1 - Math.exp(-dt / f.tau);
-        f.vx += (tx - f.vx) * a; f.vy += (ty - f.vy) * a;
-        f.x += f.vx * dt; f.y += f.vy * dt;
-        f.rot += (f.spin + 0.5 * Math.sin(f.ph)) * dt;
-
-        // cursor collision (point vs moving ball, swept along its path)
-        if (ptr.on) {
-          let cx = ptr.x1, cy = ptr.y1;
-          if (sl2 > 0) {
-            const t = Math.max(0, Math.min(1, ((f.x - ptr.x0) * sx + (f.y - ptr.y0) * sy) / sl2));
-            cx = ptr.x0 + sx * t; cy = ptr.y0 + sy * t;
-          }
-          let dx = f.x - cx, dy = f.y - cy, d = Math.hypot(dx, dy);
-          const R = CURSOR_R + f.hs * 0.55;
-          if (d < R) {
-            if (d < 0.01) { dx = -mvy; dy = mvx; d = Math.hypot(dx, dy) || 1; if (d === 1 && !mvx && !mvy) { dx = 0; dy = -1; } }
-            const nx = dx / d, ny = dy / d;
-            const vn = (f.vx - mvx) * nx + (f.vy - mvy) * ny;       // closing speed along the normal
-            if (vn < 0) {
-              f.vx -= (1 + REST) * vn * nx; f.vy -= (1 + REST) * vn * ny;
-              f.spin += (Math.random() - 0.5) * 8;                 // knocked into a tumble
-            }
-            f.x = cx + nx * R; f.y = cy + ny * R;
-            const sp = Math.hypot(f.vx, f.vy); if (sp > VMAX) { f.vx *= VMAX / sp; f.vy *= VMAX / sp; }
-          }
-        }
-        f.spin *= Math.exp(-0.8 * dt);                              // spin settles back down
-
-        if (f.y > H + 30 || f.x > W + 120 || f.x < -160) {
-          Object.assign(f, make(false));
-          if (w > 45 && Math.random() < 0.6) { if (Math.random() < 0.5) { f.x = -30; f.y = Math.random() * H * 0.6; } else { f.x = Math.random() * W * 0.6; f.y = -30; } }
-        }
-        ctx.globalAlpha = f.a;
-        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
-        ctx.drawImage(f.s, -f.hs, -f.hs, f.hs * 2, f.hs * 2);
-        ctx.restore();
-      }
-      ptr.x0 = ptr.x1; ptr.y0 = ptr.y1;
-      requestAnimationFrame(frame);
-    }
-    onWidth(size);
-    size();
-    requestAnimationFrame(frame);
-  })();
-</script>
-<script>
   // Load stinger: a diagonal blizzard (top-left to bottom-right) covers the page with the logo, then wipes away.
   (function () {
     const st = document.getElementById("stinger"), cv = document.getElementById("blizzard"), ctx = cv.getContext("2d");
     const logo = document.querySelector("header img"); if (logo) st.querySelector("img").src = logo.src;
     let W, H, dpr;
-    function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function size() { dpr = 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size();
-    const K = Math.SQRT1_2;                                  // 45 degrees
+    const K = Math.SQRT1_2;
+    // one soft puff drawn once and stamped for fog, mist and bokeh (fresh gradients every frame made phones stutter)
+    const puff = document.createElement("canvas"); puff.width = puff.height = 128;
+    { const pc = puff.getContext("2d"), pg = pc.createRadialGradient(64, 64, 0, 64, 64, 64); pg.addColorStop(0, "rgba(225,236,250,1)"); pg.addColorStop(0.6, "rgba(225,236,250,.5)"); pg.addColorStop(1, "rgba(225,236,250,0)"); pc.fillStyle = pg; pc.fillRect(0, 0, 128, 128); }                                  // 45 degrees
     const rnd = (a, b) => a + Math.random() * (b - a);
 
     // flakes carried by the wind: a lane u = x - y keeps them on the diagonal; turbulence wobbles them sideways
@@ -846,21 +675,16 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
       for (const f of fog) {
         f.x += f.v * fogK * K * dt; f.y += f.v * fogK * K * dt * 0.8;
         if (f.x - f.r > W || f.y - f.r > H) { if (t < COVER + WIPE) { if (Math.random() < 0.5) { f.x = -f.r; f.y = rnd(-f.r, H * 0.6); } else { f.y = -f.r; f.x = rnd(-f.r, W * 0.6); } } else { f.a = 0; } }
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
         const a = f.a * fogA * (1 + 0.5 * (1 - fogA));
-        g.addColorStop(0, "rgba(225,236,250," + a + ")"); g.addColorStop(1, "rgba(225,236,250,0)");
-        ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); ctx.globalAlpha = 1;
       }
 
       // low ground mist, drifting slowly, last to clear
       for (const m of mist) {
         m.x += m.v * dt * (t < COVER + WIPE ? 3 : 1);
         if (m.x - m.rx > W) m.x = -m.rx;
-        ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, m.ry / m.rx);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, m.rx);
         const a = m.a * fogA * (t < COVER ? t / COVER : 1);
-        g.addColorStop(0, "rgba(215,230,248," + a + ")"); g.addColorStop(1, "rgba(215,230,248,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, m.rx, 0, 6.2832); ctx.fill(); ctx.restore();
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, m.x - m.rx, m.y - m.ry, m.rx * 2, m.ry * 2); ctx.globalAlpha = 1;
       }
 
       // bright snow front riding the wipe edge
@@ -893,9 +717,7 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
       for (const f of bok) {
         advance(f, dt, t);
         const a = f.a * fade; if (a <= 0.01) continue;
-        const g = ctx.createRadialGradient(f.hx, f.hy, 0, f.hx, f.hy, f.r);
-        g.addColorStop(0, "rgba(255,255,255," + a + ")"); g.addColorStop(0.6, "rgba(255,255,255," + a * 0.5 + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.hx, f.hy, f.r, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, f.hx - f.r, f.hy - f.r, f.r * 2, f.r * 2); ctx.globalAlpha = 1;
       }
 
       if (after > 0.05 && document.documentElement.style.overflow) document.documentElement.style.overflow = "";
@@ -903,116 +725,6 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
       else { st.remove(); cv.remove(); document.documentElement.style.overflow = ""; }
     }
     requestAnimationFrame(frame);
-  })();
-</script>
-<script>
-  // Northern lights (slow flowing curtains) and occasional shooting stars.
-  (function () {
-    const au = document.getElementById("aurora"), actx = au.getContext("2d");
-    const mt = document.getElementById("meteor"), mctx = mt.getContext("2d");
-    const rnd = (a, b) => a + Math.random() * (b - a);
-    let AW, AH, MW, MH, dpr;
-    function size() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      MW = innerWidth; MH = Math.round(vh() * 0.62);
-      mt.width = MW * dpr; mt.height = MH * dpr; mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      AW = Math.max(220, Math.round(MW / 3)); AH = Math.max(130, Math.round(MH / 3));     // lower res plus blur: smooth and cheap
-      au.width = AW; au.height = AH;
-    }
-    size(); onWidth(size);
-
-    // curtains: each is a ribbon whose height and position undulate; vertical shimmer makes rays
-    const bands = [
-      { c: [116, 219, 131], y: 0.30, amp: 0.10, h: 0.55, sp: 0.16, f: 1.6, a: 0.85 },
-      { c: [87, 165, 252],  y: 0.24, amp: 0.12, h: 0.50, sp: 0.12, f: 1.1, a: 0.38 },
-      { c: [152, 198, 255], y: 0.36, amp: 0.08, h: 0.40, sp: 0.20, f: 2.2, a: 0.34 },
-      { c: [168, 120, 255], y: 0.20, amp: 0.10, h: 0.45, sp: 0.10, f: 1.3, a: 0.30 }
-    ];
-    function drawAurora(t) {
-      actx.globalCompositeOperation = "source-over"; actx.clearRect(0, 0, AW, AH);
-      actx.globalCompositeOperation = "lighter";
-      const step = Math.max(3, AW / 90);
-      for (const b of bands) {
-        const tops = [], bots = [];
-        for (let x = -step; x <= AW + step; x += step) {
-          const u = x / AW;
-          const wave = Math.sin(u * 6.2832 * b.f + t * b.sp * 3) * 0.5 + Math.sin(u * 6.2832 * b.f * 2.3 - t * b.sp * 2 + b.y * 9) * 0.25;
-          const top = AH * (b.y + wave * b.amp);
-          const len = AH * b.h * (0.62 + 0.38 * Math.sin(u * 7 + t * 0.35 + b.f * 2));
-          tops.push([x, top]); bots.push([x, top + len]);
-        }
-        const y0 = AH * (b.y - b.amp * 0.8), y1 = AH * (b.y + b.amp * 0.8 + b.h);
-        const g = actx.createLinearGradient(0, y0, 0, y1);
-        const br = 0.82 + 0.18 * Math.sin(t * 0.4 + b.f * 3);                         // slow brightness breathing
-        g.addColorStop(0, "rgba(" + b.c + ",0)");
-        g.addColorStop(0.35, "rgba(" + b.c + "," + b.a * 0.30 * br + ")");
-        g.addColorStop(0.78, "rgba(" + b.c + "," + b.a * 0.85 * br + ")");             // bright lower edge, like a real curtain
-        g.addColorStop(1, "rgba(" + b.c + ",0)");
-        actx.fillStyle = g;
-        actx.beginPath(); actx.moveTo(tops[0][0], tops[0][1]);
-        for (let i = 1; i < tops.length - 1; i++) {                                    // smooth top edge
-          const mx = (tops[i][0] + tops[i + 1][0]) / 2, my = (tops[i][1] + tops[i + 1][1]) / 2;
-          actx.quadraticCurveTo(tops[i][0], tops[i][1], mx, my);
-        }
-        actx.lineTo(bots[bots.length - 1][0], bots[bots.length - 1][1]);
-        for (let i = bots.length - 2; i > 0; i--) {                                    // smooth lower edge, back
-          const mx = (bots[i][0] + bots[i - 1][0]) / 2, my = (bots[i][1] + bots[i - 1][1]) / 2;
-          actx.quadraticCurveTo(bots[i][0], bots[i][1], mx, my);
-        }
-        actx.closePath(); actx.fill();
-
-        // faint soft rays hanging from the curtain
-        actx.lineCap = "round";
-        for (let k = 0; k < 9; k++) {
-          const u = (k + 0.5) / 9 + 0.04 * Math.sin(t * 0.25 + k * 2.1 + b.f), i = Math.max(0, Math.min(tops.length - 1, Math.round(u * (tops.length - 1))));
-          const pulse = 0.5 + 0.5 * Math.sin(t * (0.5 + b.sp) + k * 1.9 + b.f);
-          const rg = actx.createLinearGradient(0, tops[i][1], 0, bots[i][1]);
-          rg.addColorStop(0, "rgba(" + b.c + ",0)"); rg.addColorStop(0.8, "rgba(" + b.c + "," + b.a * 0.22 * pulse + ")"); rg.addColorStop(1, "rgba(" + b.c + ",0)");
-          actx.strokeStyle = rg; actx.lineWidth = Math.max(3, AW / 55);
-          actx.beginPath(); actx.moveTo(tops[i][0], tops[i][1]); actx.lineTo(bots[i][0], bots[i][1]); actx.stroke();
-        }
-      }
-    }
-
-    // shooting stars
-    const stars = [];
-    function spawn() {
-      const dirR = Math.random() < 0.55;                        // mostly down-right, sometimes down-left
-      const ang = rnd(0.45, 0.85) * (dirR ? 1 : -1);            // radians below horizontal
-      const sp = rnd(900, 1500), len = rnd(110, 230);
-      stars.push({ x: rnd(0.08, 0.92) * MW, y: rnd(0.02, 0.35) * MH, vx: Math.cos(ang) * sp * (dirR ? 1 : -1) * (dirR ? 1 : -1),
-                   vy: Math.abs(Math.sin(ang)) * sp, len: len, life: 0, max: rnd(0.55, 0.95) });
-      stars[stars.length - 1].vx = (dirR ? 1 : -1) * Math.abs(Math.cos(ang)) * sp;
-    }
-    function schedule(first) {
-      setTimeout(() => {
-        if (!document.hidden) { spawn(); if (Math.random() < 0.2) setTimeout(spawn, rnd(120, 350)); }
-        schedule(false);
-      }, first ? rnd(3500, 7000) : rnd(5000, 14000));
-    }
-    schedule(true);
-
-    let last = performance.now(), frameN = 0;
-    function frame(now) {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; frameN++;
-      if (frameN % 2 === 0) drawAurora(now / 1000);               // aurora at 30fps
-      mctx.clearRect(0, 0, MW, MH);
-      for (let i = stars.length - 1; i >= 0; i--) {
-        const s = stars[i]; s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt;
-        const k = s.life / s.max; if (k >= 1 || s.y > MH + 40 || s.x < -240 || s.x > MW + 240) { stars.splice(i, 1); continue; }
-        const a = Math.sin(Math.min(1, k) * Math.PI) ** 0.7;       // fade in, fade out
-        const sp = Math.hypot(s.vx, s.vy), tx = s.x - s.vx / sp * s.len, ty = s.y - s.vy / sp * s.len;
-        const g = mctx.createLinearGradient(tx, ty, s.x, s.y);
-        g.addColorStop(0, "rgba(152,198,255,0)"); g.addColorStop(0.7, "rgba(200,225,255," + a * 0.5 + ")"); g.addColorStop(1, "rgba(255,255,255," + a + ")");
-        mctx.strokeStyle = g; mctx.lineWidth = 2.2; mctx.lineCap = "round";
-        mctx.beginPath(); mctx.moveTo(tx, ty); mctx.lineTo(s.x, s.y); mctx.stroke();
-        const hg = mctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, 9);
-        hg.addColorStop(0, "rgba(255,255,255," + a + ")"); hg.addColorStop(1, "rgba(152,198,255,0)");
-        mctx.fillStyle = hg; mctx.beginPath(); mctx.arc(s.x, s.y, 9, 0, 6.2832); mctx.fill();
-      }
-      requestAnimationFrame(frame);
-    }
-    drawAurora(0); requestAnimationFrame(frame);
   })();
 </script>
 <script>

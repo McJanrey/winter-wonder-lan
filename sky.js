@@ -62,8 +62,14 @@
       actx.closePath(); actx.fill();
     });
   }
+  // let the load stinger have the whole frame budget; start the sky once it has gone
+  function whenClear(f) {
+    var t0 = Date.now();
+    (function wait() { if (!document.getElementById("stinger") || Date.now() - t0 > 6000) f(); else setTimeout(wait, 150); })();
+  }
   function frameA(now) { drawAurora(now / 1000); if (!reduce) requestAnimationFrame(frameA); }
-  requestAnimationFrame(frameA);
+  drawAurora(0);
+  whenClear(function () { requestAnimationFrame(frameA); });
 
   // snowfall
   if (reduce) return;
@@ -77,6 +83,11 @@
     flakes.length = n;
   }
   sizeS(); onWidth(sizeS);
+  // one pre-drawn soft flake, scaled per flake (a radial gradient per flake per frame is slow on phones)
+  var dot = document.createElement("canvas"); dot.width = dot.height = 32;
+  var dc = dot.getContext("2d"), dg = dc.createRadialGradient(16, 16, 0, 16, 16, 16);
+  dg.addColorStop(0, "rgba(255,255,255,1)"); dg.addColorStop(1, "rgba(255,255,255,0)");
+  dc.fillStyle = dg; dc.fillRect(0, 0, 32, 32);
   var last = performance.now();
   function tick(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -85,11 +96,11 @@
       f.y += f.v * dt; f.x += Math.sin(now / 1500 + f.s) * 14 * dt + 6 * dt;
       if (f.y > H + 10) { var n = make(false); f.x = n.x; f.y = n.y; }
       if (f.x > W + 10) f.x = -10;
-      var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
-      g.addColorStop(0, "rgba(255,255,255," + (.55 + f.z * .4) + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.6, 0, 6.2832); ctx.fill();
+      var d = f.r * 3.2;
+      ctx.globalAlpha = .55 + f.z * .4; ctx.drawImage(dot, f.x - d / 2, f.y - d / 2, d, d);
     });
+    ctx.globalAlpha = 1;
     requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  whenClear(function () { last = performance.now(); requestAnimationFrame(tick); });
 })();

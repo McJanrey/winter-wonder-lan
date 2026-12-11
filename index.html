@@ -243,7 +243,7 @@ function onWidth(f){var w=innerWidth;addEventListener("resize",function(){if(inn
 </div>
 
 <script>
-var EVENT = { date: "Saturday, December 5", time: "2 PM", place: "Nexus Esports Arena, 2000 Talbot Rd&nbsp;W" };
+var EVENT = { date: "Saturday, December 5", time: "2 PM", place: "Nexus Esports Arena, 2000 Talbot Rd\u00a0W" };
 
 function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; }
 
@@ -313,6 +313,7 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
   tick(); setInterval(tick, 1000);
 })();
 
+function afterStinger(f) { var t0 = Date.now(); (function w() { if (!document.getElementById("stinger") || Date.now() - t0 > 6000) f(); else setTimeout(w, 150); })(); }  // stinger gets the whole frame budget first
 /* Aurora */
 (function () {
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -368,7 +369,8 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
     drawAurora(now / 1000);
     if (!reduce) requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  drawAurora(0);
+  afterStinger(function () { last = performance.now(); requestAnimationFrame(frame); });
 })();
 
 /* Snowfall: soft round flakes at several depths, gentle sway; off for reduced-motion */
@@ -384,6 +386,9 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
   }
   function make(any) { var z = Math.random(); return { x: Math.random() * W, y: any ? Math.random() * H : -10, z: z, r: 1 + z * z * 3.2, v: 24 + z * 60, s: Math.random() * 6.28 }; }
   size(); onWidth(size);
+  var dot = document.createElement("canvas"); dot.width = dot.height = 32;
+  var dc = dot.getContext("2d"), dg = dc.createRadialGradient(16, 16, 0, 16, 16, 16);
+  dg.addColorStop(0, "rgba(255,255,255,1)"); dg.addColorStop(1, "rgba(255,255,255,0)"); dc.fillStyle = dg; dc.fillRect(0, 0, 32, 32);
   var last = performance.now();
   function tick(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -392,13 +397,12 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
       f.y += f.v * dt; f.x += Math.sin(now / 1500 + f.s) * 14 * dt + 6 * dt;
       if (f.y > H + 10) { var n = make(false); f.x = n.x; f.y = n.y; }
       if (f.x > W + 10) f.x = -10;
-      var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 1.6);
-      g.addColorStop(0, "rgba(255,255,255," + (.55 + f.z * .4) + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.6, 0, 6.2832); ctx.fill();
+      var r = f.r * 1.6; ctx.globalAlpha = .55 + f.z * .4; ctx.drawImage(dot, f.x - r, f.y - r, r * 2, r * 2);
     });
+    ctx.globalAlpha = 1;
     requestAnimationFrame(tick);
   }
-  requestAnimationFrame(tick);
+  afterStinger(function () { last = performance.now(); requestAnimationFrame(tick); });
 })();
 </script>
 <script>
@@ -423,9 +427,12 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
     const logo = document.querySelector("header img"); if (logo) st.querySelector("img").src = logo.src;
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { st.remove(); cv.remove(); return; }
     let W, H, dpr;
-    function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function size() { dpr = 1; W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     size();
-    const K = Math.SQRT1_2;                                  // 45 degrees
+    const K = Math.SQRT1_2;
+    // one soft puff drawn once and stamped for fog, mist and bokeh (fresh gradients every frame made phones stutter)
+    const puff = document.createElement("canvas"); puff.width = puff.height = 128;
+    { const pc = puff.getContext("2d"), pg = pc.createRadialGradient(64, 64, 0, 64, 64, 64); pg.addColorStop(0, "rgba(225,236,250,1)"); pg.addColorStop(0.6, "rgba(225,236,250,.5)"); pg.addColorStop(1, "rgba(225,236,250,0)"); pc.fillStyle = pg; pc.fillRect(0, 0, 128, 128); }                                  // 45 degrees
     const rnd = (a, b) => a + Math.random() * (b - a);
 
     // flakes carried by the wind: a lane u = x - y keeps them on the diagonal; turbulence wobbles them sideways
@@ -481,21 +488,16 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
       for (const f of fog) {
         f.x += f.v * fogK * K * dt; f.y += f.v * fogK * K * dt * 0.8;
         if (f.x - f.r > W || f.y - f.r > H) { if (t < COVER + WIPE) { if (Math.random() < 0.5) { f.x = -f.r; f.y = rnd(-f.r, H * 0.6); } else { f.y = -f.r; f.x = rnd(-f.r, W * 0.6); } } else { f.a = 0; } }
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
         const a = f.a * fogA * (1 + 0.5 * (1 - fogA));
-        g.addColorStop(0, "rgba(225,236,250," + a + ")"); g.addColorStop(1, "rgba(225,236,250,0)");
-        ctx.fillStyle = g; ctx.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); ctx.globalAlpha = 1;
       }
 
       // low ground mist, drifting slowly, last to clear
       for (const m of mist) {
         m.x += m.v * dt * (t < COVER + WIPE ? 3 : 1);
         if (m.x - m.rx > W) m.x = -m.rx;
-        ctx.save(); ctx.translate(m.x, m.y); ctx.scale(1, m.ry / m.rx);
-        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, m.rx);
         const a = m.a * fogA * (t < COVER ? t / COVER : 1);
-        g.addColorStop(0, "rgba(215,230,248," + a + ")"); g.addColorStop(1, "rgba(215,230,248,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, m.rx, 0, 6.2832); ctx.fill(); ctx.restore();
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, m.x - m.rx, m.y - m.ry, m.rx * 2, m.ry * 2); ctx.globalAlpha = 1;
       }
 
       // bright snow front riding the wipe edge
@@ -528,9 +530,7 @@ function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.cl
       for (const f of bok) {
         advance(f, dt, t);
         const a = f.a * fade; if (a <= 0.01) continue;
-        const g = ctx.createRadialGradient(f.hx, f.hy, 0, f.hx, f.hy, f.r);
-        g.addColorStop(0, "rgba(255,255,255," + a + ")"); g.addColorStop(0.6, "rgba(255,255,255," + a * 0.5 + ")"); g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.hx, f.hy, f.r, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = Math.min(1, a); ctx.drawImage(puff, f.hx - f.r, f.hy - f.r, f.r * 2, f.r * 2); ctx.globalAlpha = 1;
       }
 
       if (after > 0.05 && document.documentElement.style.overflow) document.documentElement.style.overflow = "";
